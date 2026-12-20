@@ -156,7 +156,6 @@
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .lvl-total { font-size: 13px; font-weight: 600; color: var(--dim); }
     .lvl-num.tick { animation: tick 0.5s var(--ease); }
     @keyframes tick {
       from { transform: translateY(-10px); opacity: 0; filter: blur(4px); }
@@ -331,6 +330,15 @@
     .btn-amber  { --glow: rgba(245, 158, 11, 0.5);  background: linear-gradient(180deg, #fcd34d, #d97706); color: #1c1305; text-shadow: none; }
     .btn-purple { --glow: rgba(168, 85, 247, 0.55); background: linear-gradient(180deg, #c084fc, #7e22ce); }
 
+    .btn-ghost {
+      --glow: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      text-shadow: none;
+      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+    }
+
     .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97); }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -384,7 +392,7 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    /* ---------- Level Complete Modal ---------- */
+    /* ---------- Level Complete / Game Over Modal ---------- */
     .overlay {
       position: fixed;
       inset: 0;
@@ -398,6 +406,11 @@
       backdrop-filter: blur(14px) saturate(120%);
       -webkit-backdrop-filter: blur(14px) saturate(120%);
       animation: fadeIn 0.35s ease both;
+    }
+    .overlay.gameover {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(248, 113, 113, 0.16), transparent 60%),
+        rgba(3, 5, 9, 0.78);
     }
     .overlay.closing { animation: fadeOut 0.3s ease forwards; }
     @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
@@ -419,6 +432,12 @@
         0 0 80px -20px rgba(52, 211, 153, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
       animation: modalIn 0.7s var(--ease) both;
+    }
+    .overlay.gameover .modal {
+      box-shadow:
+        0 40px 100px -10px rgba(0, 0, 0, 0.8),
+        0 0 80px -20px rgba(248, 113, 113, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .overlay.closing .modal { animation: modalOut 0.28s ease forwards; }
     @keyframes modalIn {
@@ -446,6 +465,9 @@
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.9), transparent);
     }
+    .overlay.gameover .modal::before {
+      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.9), transparent);
+    }
 
     .check-wrap {
       position: relative;
@@ -458,6 +480,14 @@
       background: radial-gradient(circle, rgba(52, 211, 153, 0.22), rgba(52, 211, 153, 0.05) 70%);
       border: 1px solid rgba(52, 211, 153, 0.3);
     }
+    .check-wrap.danger {
+      background: radial-gradient(circle, rgba(248, 113, 113, 0.24), rgba(248, 113, 113, 0.05) 70%);
+      border-color: rgba(248, 113, 113, 0.38);
+      color: var(--danger);
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+    }
     .check-wrap::after {
       content: '';
       position: absolute;
@@ -465,6 +495,9 @@
       border-radius: 50%;
       border: 2px solid rgba(52, 211, 153, 0.6);
       animation: ping 1.5s var(--ease) 0.6s 1 both;
+    }
+    .check-wrap.danger::after {
+      border-color: rgba(248, 113, 113, 0.55);
     }
     @keyframes ping {
       from { transform: scale(1); opacity: 0.9; }
@@ -492,6 +525,7 @@
       text-transform: uppercase;
       animation: rise 0.6s var(--ease) 0.35s both;
     }
+    .overlay.gameover .eyebrow { color: var(--danger); }
     .modal h2 {
       margin-top: 8px;
       font-family: var(--font-display);
@@ -594,13 +628,17 @@
       color: var(--text);
     }
 
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      animation: rise 0.6s var(--ease) 1.25s both;
+    }
     .btn-cta {
-      width: 100%;
+      flex: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      animation: rise 0.6s var(--ease) 1.25s both;
     }
     .btn-cta svg { width: 16px; height: 16px; transition: transform 0.25s var(--ease); }
     .btn-cta:hover svg { transform: translateX(4px); }
@@ -960,15 +998,6 @@
     .l5-panel .btn.vanish { animation: l5vanish 0.4s var(--ease) forwards; pointer-events: none; }
     @keyframes l5vanish { to { opacity: 0; transform: scale(0.5) rotate(-8deg); filter: blur(8px); } }
 
-    .btn-ghost {
-      --glow: rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      text-shadow: none;
-      border-color: var(--border-strong);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
-    }
-
     .l6-wrap {
       position: relative;
       width: min(260px, 80vw);
@@ -1280,10 +1309,9 @@
         <div class="lvl-block">
           <span class="lvl-label">Level</span>
           <span class="lvl-num" id="lvl-text">01</span>
-          <span class="lvl-total" id="lvl-total">/ 20</span>
         </div>
         <div class="hud-right">
-          <div class="pill fails" id="fail-pill" title="Fails">
+          <div class="pill fails" id="fail-pill" title="Level fails (3 = Game Over)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
             <span id="fail-text">0</span>
           </div>
@@ -1376,9 +1404,9 @@
   <!-- 3. Runtime & Boot -->
   <script>
     (function () {
+      const MAX_LEVEL_FAILS = 3;
       const stage = document.getElementById('stage');
       const lvlText = document.getElementById('lvl-text');
-      const lvlTotal = document.getElementById('lvl-total');
       const failText = document.getElementById('fail-text');
       const failPill = document.getElementById('fail-pill');
       const timeText = document.getElementById('time-text');
@@ -1396,7 +1424,7 @@
         { prompt: 'Ad hatao, video dekhna hai.',       title: 'Read the fine print',  reveal: 'SKIP AD fake tha. Asli exit corner ka chhota × button tha.' },
         { prompt: 'Sirf hukum maano.',                 title: 'Patience wins',        reveal: 'Kuch na dabana hi jeet thi. 4 second sabr rakhna tha.' },
         { prompt: 'Lock khulwao.',                     title: 'Second chance',        reveal: 'Pehli click sirf try thi. Doosri click se lock khula.' },
-        { prompt: 'Jeetne ke liye WIN dabao.',         title: 'Everything is a lie',  reveal: 'Har WIN button jhootha tha. Sabko hide karna hi asli jeet thi.' },
+        { prompt: 'Ring ko align karo.',               title: 'Polarity sync',        reveal: 'Decoy WIN trap tha; spinning ring ko align karke tap karna tha.' },
         { prompt: 'Button dabao, bas ek tap.',          title: 'Hold your nerve',      reveal: 'Sirf tap se kaam nahi chalta tha. Button ko dabaye rakhna tha, jab tak ring poori na bhar jaye.' },
         { prompt: 'Cookies accept karo aur aage badho.', title: 'Outside the box',    reveal: 'Dono buttons jaal the. Banner ke bahar, dhundhle background par click karna tha.' },
         { prompt: 'Bahar nikalne ka rasta dhundo.',      title: 'Light it up',          reveal: 'Andhere mein torch ghumani thi. Hari EXIT dhundhni thi, laal traps se bachke.' },
@@ -1405,19 +1433,18 @@
         { prompt: 'Sahi order pakdo.',                  title: 'Moving targets',       reveal: 'Buttons swap ho rahe tha. C -> A -> B ka order pakadna tha.' },
         { prompt: '99% ko aage badhao.',               title: 'Past 99%',             reveal: 'RETRY fake tha. 99% text ko 3 baar tap karne se sync poora hua.' },
         { prompt: 'Aage ka rasta kholo.',               title: 'Mute the noise',       reveal: 'POWER fail tha. MUTE ko 2 baar toggle karne par CONTINUE khula.' },
-        { prompt: 'Asli tile dabao.', title: 'Hold the truth', reveal: 'Baaki tiles trap the; beech wale blue tile ko 1 second hold karne se level khula.' },
+        { prompt: 'Asli tile dabao.',                  title: 'Hold the truth',       reveal: 'Baaki tiles trap the; beech wale blue tile ko 1 second hold karne se level khula.' },
         { prompt: 'Reward claim karo.',                title: 'Dragged to fate',      reveal: 'Tap karne ke bajay CLAIM ko neeche-baayein dashed box mein drag karna tha.' },
         { prompt: 'Bar ko full karo.',                 title: 'Edge lock',            reveal: 'Slide ke bajay right yellow edge par finger hold karni thi.' },
         { prompt: 'NEXT kholo.',                       title: 'Reflection merge',     reveal: 'Upar ka NEXT fake tha; neeche ke ulte mirror ko drag karke merge karna tha.' },
         { prompt: 'Orb ko roko.',                      title: 'Anti-gravity',         reveal: 'Neeche tap karne ke bajay orb ko pakad kar upar ceiling tak le jaana tha.' },
         { prompt: 'Surakshit rasta lo.',               title: 'Corner circuit',       reveal: 'SAFE trap tha; chaaron corners ke pads touch karne se circuit complete hua.' },
         { prompt: 'Aakhri faisla.',                  title: 'Escape the edge',      reveal: 'Tap karne ke bajay SURRENDER ko screen ke kisi bhi kinare tak kheench na tha.' },
-        { prompt: 'Aage badho.', title: 'Rewind strip', reveal: 'NEXT fake tha; bar ke bilkul start (0%) ko tap karke rewind karna tha.' },
-        { prompt: 'Signal wapas lao.', title: 'Dead LED', reveal: 'RECONNECT fail tha; upar ke red status LED ko 2 baar pulse karna tha.' },
-        { prompt: 'Counter poora karo.', title: 'Overflow', reveal: 'MAX 3 reset karta tha; 0 ko 3 baar tap karke green banane ke baad ek aur tap chahiye tha.' },
-        { prompt: 'Button kholo.', title: 'Tear the cover', reveal: 'LOCKED ke neeche UNLOCKED chhupa tha; cover ko kheench kar side mein hatana tha.' },
-        { prompt: 'Level complete karo.', title: 'HUD swap', reveal: 'FINISH decoy tha; fake HUD ka 99 drag karke 00 slot mein drop karna tha.' }
-
+        { prompt: 'Aage badho.',                      title: 'Rewind strip',         reveal: 'NEXT fake tha; bar ke bilkul start (0%) ko tap karke rewind karna tha.' },
+        { prompt: 'Signal wapas lao.',                 title: 'Dead LED',             reveal: 'RECONNECT fail tha; upar ke red status LED ko 2 baar pulse karna tha.' },
+        { prompt: 'Counter poora karo.',               title: 'Overflow',             reveal: 'MAX 3 reset karta tha; 0 ko 3 baar tap karke green banane ke baad ek aur tap chahiye tha.' },
+        { prompt: 'Button kholo.',                     title: 'Tear the cover',       reveal: 'LOCKED ke neeche UNLOCKED chhupa tha; cover ko kheench kar side mein hatana tha.' },
+        { prompt: 'Level complete karo.',              title: 'HUD swap',             reveal: 'FINISH decoy tha; fake HUD ka 99 drag karke 00 slot mein drop karna tha.' }
       ];
 
       const ICON = {
@@ -1580,7 +1607,6 @@
       function buildProgress() {
         progressEl.innerHTML = '';
         const n = window.Game.levels.length;
-        lvlTotal.textContent = `/ ${pad2(n)}`;
         for (let i = 0; i < n; i++) {
           const s = document.createElement('div');
           s.className = 'seg';
@@ -1610,6 +1636,56 @@
         timeText.textContent = fmtClock(totalTime + live);
       }, 250);
 
+      function closeOverlay(overlay, cb) {
+        overlay.classList.add('closing');
+        setTimeout(() => {
+          overlay.remove();
+          activeOverlay = null;
+          if (typeof cb === 'function') cb();
+        }, 290);
+      }
+
+      function showGameOver() {
+        const overlay = document.createElement('div');
+        overlay.className = 'overlay gameover';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = `
+          <div class="modal">
+            <div class="check-wrap danger">✕</div>
+            <div class="eyebrow">Level ${pad2(currentIdx + 1)}</div>
+            <h2>Game Over</h2>
+            <p class="sub" style="margin-top:8px;color:var(--muted);">3 fails ho gaye. Ek aur chance lo ya shuru se khelo.</p>
+            <div class="stats" style="margin-top:18px;">
+              <div class="stat-box">Level fails<strong>${levelFails}</strong></div>
+              <div class="stat-box">Total fails<strong>${fails}</strong></div>
+              <div class="stat-box">Time<strong>${fmtClock(totalTime)}</strong></div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" id="restart-all-btn" style="padding:15px 16px;">Restart</button>
+              <button class="btn btn-red btn-cta" id="retry-lvl-btn">Retry Level</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        activeOverlay = overlay;
+        beep(110, 0.35, 'sawtooth', 0.14);
+
+        const retry = () => closeOverlay(overlay, () => loadLevel(currentIdx));
+        overlay.querySelector('#retry-lvl-btn').onclick = retry;
+        overlay.querySelector('#restart-all-btn').onclick = () => {
+          closeOverlay(overlay, () => {
+            fails = 0;
+            levelFails = 0;
+            currentIdx = 0;
+            totalTime = 0;
+            failText.textContent = '0';
+            loadLevel(0);
+          });
+        };
+        overlay._retry = retry;
+      }
+
       /* ---------- Fail / Win ---------- */
       const failLines = ['Pakde gaye!', 'Nope!', 'Galat!', 'Nice try!', 'Dubara try kar!'];
 
@@ -1617,7 +1693,7 @@
         if (locked) return;
         fails++;
         levelFails++;
-        failText.textContent = String(fails);
+        failText.textContent = String(levelFails);
         failPill.classList.remove('bump');
         void failPill.offsetWidth;
         failPill.classList.add('bump');
@@ -1635,6 +1711,17 @@
         toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove('show'), 1000);
+
+        if (levelFails >= MAX_LEVEL_FAILS) {
+          locked = true;
+          running = false;
+          if (typeof activeCleanup === 'function') {
+            activeCleanup();
+            activeCleanup = null;
+          }
+          stage.classList.add('frozen');
+          setTimeout(showGameOver, 260);
+        }
       };
 
       window.Game._onWin = () => {
@@ -1690,10 +1777,13 @@
               <div class="stat-box">Time<strong data-time="${levelTime}">0.0s</strong></div>
               <div class="stat-box">Total fails<strong data-count="${fails}">0</strong></div>
             </div>
-            <button class="btn btn-green btn-cta" id="next-btn">
-              <span>${isLast ? 'See results' : 'Next level'}</span>${ICON.arrow}
-            </button>
-            <div class="hint-key">Press <kbd>Enter</kbd> to continue</div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" id="retry-btn" style="padding:15px 18px;">Retry</button>
+              <button class="btn btn-green btn-cta" id="next-btn">
+                <span>${isLast ? 'See results' : 'Next level'}</span>${ICON.arrow}
+              </button>
+            </div>
+            <div class="hint-key">Press <kbd>Enter</kbd> for next · <kbd>R</kbd> to retry</div>
           </div>
         `;
         document.body.appendChild(overlay);
@@ -1705,29 +1795,44 @@
         overlay.querySelectorAll('[data-time]').forEach((el) => countUp(el, Number(el.dataset.time), 800, 1200, fmtShort));
 
         const nextBtn = overlay.querySelector('#next-btn');
+        const retryBtn = overlay.querySelector('#retry-btn');
         let closing = false;
+
         const proceed = () => {
           if (closing) return;
           closing = true;
           beep(660, 0.1, 'triangle');
-          overlay.classList.add('closing');
-          setTimeout(() => {
-            overlay.remove();
-            activeOverlay = null;
+          closeOverlay(overlay, () => {
             currentIdx++;
             loadLevel(currentIdx);
-          }, 290);
+          });
         };
+        const retry = () => {
+          if (closing) return;
+          closing = true;
+          beep(280, 0.09, 'triangle', 0.08);
+          closeOverlay(overlay, () => loadLevel(currentIdx));
+        };
+
         nextBtn.onclick = proceed;
+        retryBtn.onclick = retry;
         overlay._proceed = proceed;
+        overlay._retry = retry;
         setTimeout(() => nextBtn.focus({ preventScroll: true }), 1300);
       }
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && activeOverlay && activeOverlay._proceed) {
-          e.preventDefault();
-          activeOverlay._proceed();
-        } else if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (activeOverlay) {
+          if (e.key === 'Enter' && activeOverlay._proceed) {
+            e.preventDefault();
+            activeOverlay._proceed();
+          } else if ((e.key === 'r' || e.key === 'R') && activeOverlay._retry) {
+            e.preventDefault();
+            activeOverlay._retry();
+          }
+          return;
+        }
+        if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
           resetCurrentLevel();
         }
       });
@@ -1787,6 +1892,7 @@
         stage.innerHTML = '';
         stage.classList.remove('frozen', 'enter');
         levelFails = 0;
+        failText.textContent = '0';
 
         if (idx >= window.Game.levels.length) {
           locked = true;
