@@ -974,29 +974,87 @@
     .lock-badge.open::before { border-color: rgba(52, 211, 153, 0.4); }
     .lock-badge.open .shackle { transform: translateY(-3px) rotate(28deg); }
 
-    .l5-panel {
+    /* Level 5: Polarity Sync */
+    .l5-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
       width: 100%;
       max-width: 380px;
-      padding: 24px;
+    }
+    .l5-dial {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      border-radius: 26px;
+      place-items: center;
       background: var(--glass-strong);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 28px 65px -20px rgba(0, 0, 0, 0.78), inset 0 0 36px rgba(34, 211, 238, 0.08);
     }
-    .l5-panel .btn {
+    .l5-target {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 3px dashed rgba(251, 191, 36, 0.72);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
+      pointer-events: none;
+    }
+    .l5-needle {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .l5-needle::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 14px;
+      height: 28px;
+      margin-left: -7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.85);
+    }
+    .l5-dial.locked .l5-needle::before {
+      background: linear-gradient(180deg, #6ee7b7, #059669);
+      box-shadow: 0 0 26px rgba(52, 211, 153, 0.95);
+    }
+    .l5-core {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .l5-state {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .l5-dial.locked .l5-state { color: var(--emerald); }
+    .l5-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .l5-actions {
+      display: flex;
+      gap: 12px;
       width: 100%;
-      padding: 22px 10px;
-      animation: l5pop 0.55s var(--ease) backwards;
-      animation-delay: calc(var(--i) * 0.08s + 0.2s);
     }
-    @keyframes l5pop { from { opacity: 0; transform: translateY(16px) scale(0.85); } }
-    .l5-panel .btn.vanish { animation: l5vanish 0.4s var(--ease) forwards; pointer-events: none; }
-    @keyframes l5vanish { to { opacity: 0; transform: scale(0.5) rotate(-8deg); filter: blur(8px); } }
+    .l5-actions .btn {
+      flex: 1;
+      padding: 14px 16px;
+    }
 
     .l6-wrap {
       position: relative;
@@ -1424,7 +1482,7 @@
         { prompt: 'Ad hatao, video dekhna hai.',       title: 'Read the fine print',  reveal: 'SKIP AD fake tha. Asli exit corner ka chhota × button tha.' },
         { prompt: 'Sirf hukum maano.',                 title: 'Patience wins',        reveal: 'Kuch na dabana hi jeet thi. 4 second sabr rakhna tha.' },
         { prompt: 'Lock khulwao.',                     title: 'Second chance',        reveal: 'Pehli click sirf try thi. Doosri click se lock khula.' },
-        { prompt: 'Ring ko align karo.',               title: 'Polarity sync',        reveal: 'Decoy WIN trap tha; spinning ring ko align karke tap karna tha.' },
+        { prompt: 'Ring ko align karo.',               title: 'Polarity sync',        reveal: 'WIN fake trap tha. Needle ko top gold zone mein align karke SYNC dabana tha.' },
         { prompt: 'Button dabao, bas ek tap.',          title: 'Hold your nerve',      reveal: 'Sirf tap se kaam nahi chalta tha. Button ko dabaye rakhna tha, jab tak ring poori na bhar jaye.' },
         { prompt: 'Cookies accept karo aur aage badho.', title: 'Outside the box',    reveal: 'Dono buttons jaal the. Banner ke bahar, dhundhle background par click karna tha.' },
         { prompt: 'Bahar nikalne ka rasta dhundo.',      title: 'Light it up',          reveal: 'Andhere mein torch ghumani thi. Hari EXIT dhundhni thi, laal traps se bachke.' },
@@ -1655,15 +1713,15 @@
             <div class="check-wrap danger">✕</div>
             <div class="eyebrow">Level ${pad2(currentIdx + 1)}</div>
             <h2>Game Over</h2>
-            <p class="sub" style="margin-top:8px;color:var(--muted);">3 fails ho gaye. Ek aur chance lo ya shuru se khelo.</p>
+            <p class="sub" style="margin-top:8px;color:var(--muted);">3 fails ho gaye. Retry karo ya Home par jao.</p>
             <div class="stats" style="margin-top:18px;">
               <div class="stat-box">Level fails<strong>${levelFails}</strong></div>
               <div class="stat-box">Total fails<strong>${fails}</strong></div>
               <div class="stat-box">Time<strong>${fmtClock(totalTime)}</strong></div>
             </div>
             <div class="modal-actions">
-              <button class="btn btn-ghost" id="restart-all-btn" style="padding:15px 16px;">Restart</button>
-              <button class="btn btn-red btn-cta" id="retry-lvl-btn">Retry Level</button>
+              <button class="btn btn-ghost" id="home-btn" style="padding:15px 16px;">Home</button>
+              <button class="btn btn-red btn-cta" id="retry-lvl-btn">Retry</button>
             </div>
           </div>
         `;
@@ -1673,16 +1731,7 @@
 
         const retry = () => closeOverlay(overlay, () => loadLevel(currentIdx));
         overlay.querySelector('#retry-lvl-btn').onclick = retry;
-        overlay.querySelector('#restart-all-btn').onclick = () => {
-          closeOverlay(overlay, () => {
-            fails = 0;
-            levelFails = 0;
-            currentIdx = 0;
-            totalTime = 0;
-            failText.textContent = '0';
-            loadLevel(0);
-          });
-        };
+        // Home intentionally unwired for upcoming home system.
         overlay._retry = retry;
       }
 
