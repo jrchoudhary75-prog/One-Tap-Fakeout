@@ -1493,44 +1493,988 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
       .check-mark { stroke-dashoffset: 0; }
     }
+
+    /* =====================================================================
+       Shell v2 — splash, main menu, full-screen chapter / level select, HUD v2
+       ===================================================================== */
+    #app { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    #menu { display: none; }
+    body[data-view="game"] #app { display: flex; }
+    body[data-view="menu"] #menu { display: flex; }
+
+    /* ---------- Splash ---------- */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background:
+        radial-gradient(760px 520px at 50% 28%, rgba(52, 211, 153, 0.15), transparent 66%),
+        radial-gradient(820px 560px at 50% 96%, rgba(129, 140, 248, 0.18), transparent 70%),
+        #05070c;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.6s var(--ease), filter 0.6s ease;
+    }
+    .splash.out .splash-core { transform: scale(1.06); filter: blur(6px); }
+    .splash-mark {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(from 0deg, #34d399, #22d3ee, #818cf8, #34d399);
+      box-shadow: 0 0 60px -8px rgba(52, 211, 153, 0.55);
+      animation: markPop 0.9s var(--ease) both;
+    }
+    .splash-mark::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 19px;
+      background: #070b13;
+    }
+    .splash-mark::after {
+      content: '';
+      position: absolute;
+      inset: 27px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #34d399, #818cf8);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.8);
+      animation: markPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes markPop {
+      from { opacity: 0; transform: scale(0.6) rotate(-14deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes markPulse { 50% { transform: scale(0.82); opacity: 0.65; } }
+    .splash-word {
+      margin-top: 26px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(34px, 6.4vw, 58px);
+      line-height: 0.9;
+      letter-spacing: -0.035em;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: splashRise 0.8s var(--ease) 0.15s both;
+    }
+    .splash-word b, .menu-word b {
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1.4px rgba(226, 232, 240, 0.88);
+      letter-spacing: 0.005em;
+    }
+    @keyframes splashRise {
+      from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+      to   { opacity: 1; transform: none; filter: blur(0); }
+    }
+    .splash-bar {
+      margin-top: 34px;
+      width: min(268px, 62vw);
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .splash-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #34d399, #22d3ee, #818cf8);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.85);
+      transition: width 0.22s linear;
+    }
+    .splash-meta {
+      margin-top: 12px;
+      width: min(268px, 62vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .splash-meta b {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: #a7f3d0;
+      letter-spacing: 0;
+    }
+    .splash-foot {
+      position: absolute;
+      bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px));
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    /* ---------- Main menu ---------- */
+    #menu.menu-screen {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: max(18px, env(safe-area-inset-top)) clamp(18px, 4vw, 48px) max(16px, env(safe-area-inset-bottom));
+    }
+    .menu-top {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .menu-body {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(26px, 4.5vw, 64px);
+      align-items: center;
+      padding: clamp(22px, 4vh, 44px) 0;
+    }
+    .menu-hero { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+    .menu-kicker {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #a7f3d0;
+      margin-bottom: 16px;
+      animation: splashRise 0.7s var(--ease) 0.05s both;
+    }
+    .menu-word {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(50px, 8.2vw, 104px);
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      display: flex;
+      flex-direction: column;
+      animation: splashRise 0.8s var(--ease) 0.12s both;
+    }
+    .menu-word span:first-child {
+      background: linear-gradient(180deg, #ffffff 30%, #c7d2fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .menu-word b { -webkit-text-stroke-width: 1.7px; }
+    .menu-tag {
+      margin-top: 20px;
+      max-width: 42ch;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      animation: splashRise 0.8s var(--ease) 0.2s both;
+    }
+    .menu-cta {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      animation: splashRise 0.8s var(--ease) 0.28s both;
+    }
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 12px 10px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: linear-gradient(180deg, #6ee7d2 0%, #34d399 42%, #0f9f83 100%);
+      color: #03140f;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow:
+        0 24px 60px -16px rgba(52, 211, 153, 0.7),
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), filter 0.2s;
+    }
+    .play-btn .play-ico {
+      width: 42px;
+      height: 42px;
+      margin-left: 8px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #04140f;
+      color: #5eead4;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.25s var(--ease);
+    }
+    .play-btn .play-ico svg { width: 17px; height: 17px; margin-left: 2px; }
+    @media (hover: hover) {
+      .play-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+      .play-btn:hover .play-ico { transform: translateX(3px); }
+    }
+    .play-btn:active { transform: translateY(1px) scale(0.985); }
+    .play-btn:focus-visible, .ghost-opt:focus-visible, .back-btn:focus-visible, .chapter-card:focus-visible, .level-card:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    .play-note { font-size: 12px; letter-spacing: 0.02em; color: var(--muted); padding-left: 6px; }
+    .play-note b { color: var(--text); font-weight: 700; }
+    .menu-opts {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      animation: splashRise 0.8s var(--ease) 0.34s both;
+    }
+    .ghost-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
+    }
+    .ghost-opt svg { width: 15px; height: 15px; flex: none; }
+    .ghost-opt:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.2); color: #fff; }
+    .ghost-opt:active { transform: scale(0.96); }
+    .ghost-opt.danger:hover { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; background: rgba(248, 113, 113, 0.1); }
+    .menu-foot {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+    }
+    .menu-keys { white-space: nowrap; }
+    @media (hover: none) { .menu-keys { display: none; } }
+
+    /* Progress panel (menu, right column) */
+    .menu-panel {
+      position: relative;
+      border-radius: 28px;
+      padding: 22px 22px 18px;
+      background: linear-gradient(160deg, rgba(24, 31, 49, 0.86), rgba(9, 13, 22, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      animation: splashRise 0.9s var(--ease) 0.3s both;
+    }
+    .menu-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16%; right: 16%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.85), transparent);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    .panel-head span:last-child { font-family: var(--font); font-size: 12px; font-weight: 700; color: #6ee7b7; letter-spacing: 0.02em; }
+    .panel-top { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+    .ring-wrap { position: relative; width: 108px; height: 108px; flex: none; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.07); stroke-width: 9; }
+    .ring-fill {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 289.03;
+      stroke-dashoffset: 289.03;
+      transition: stroke-dashoffset 1.1s var(--ease) 0.35s;
+      filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.55));
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .ring-text b { font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+    .ring-text span { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+    .panel-kpis { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .kpi { display: flex; align-items: baseline; gap: 7px; }
+    .kpi b { font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .kpi span { font-size: 11.5px; color: var(--muted); letter-spacing: 0.01em; }
+    .kpi b.gold { color: var(--gold); }
+    .kpi b.rose { color: #fda4af; }
+    .panel-chapters { display: flex; flex-direction: column; gap: 9px; }
+    .pch {
+      display: grid;
+      grid-template-columns: 8px 92px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pch i {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 10px var(--c);
+    }
+    .pch em {
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pch-bar { display: flex; gap: 3px; }
+    .pch-bar u { flex: 1; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); text-decoration: none; }
+    .pch-bar u.on { background: var(--c); box-shadow: 0 0 8px -1px var(--c); }
+    .pch b { font-family: var(--font); font-size: 11.5px; font-weight: 700; color: #cbd5e1; min-width: 30px; text-align: right; }
+
+    /* ---------- Full-screen layers (chapters / level select) ---------- */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 68;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background:
+        radial-gradient(900px 540px at 12% -8%, var(--screen-glow, rgba(52, 211, 153, 0.17)), transparent 64%),
+        radial-gradient(900px 640px at 96% 108%, rgba(129, 140, 248, 0.15), transparent 66%),
+        linear-gradient(180deg, #070a12 0%, #05070c 100%);
+      animation: screenIn 0.42s var(--ease) both;
+    }
+    .screen.closing { animation: screenOut 0.26s ease forwards; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+    @keyframes screenOut { to { opacity: 0; transform: translateY(10px) scale(0.99); } }
+    .screen-bar {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      width: 100%;
+      padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 40px) 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(180deg, rgba(6, 9, 15, 0.94) 55%, rgba(6, 9, 15, 0.6) 85%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .screen-bar-inner {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-btn {
+      flex: none;
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s, border-color 0.2s;
+    }
+    .back-btn svg { width: 18px; height: 18px; }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); }
+    .back-btn:active { transform: scale(0.93); }
+    .screen-heading { flex: 1; min-width: 0; }
+    .screen-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ch, var(--emerald));
+    }
+    .screen-kicker i {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      flex: none;
+    }
+    .screen-title {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: clamp(19px, 2.6vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .screen-chip {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .screen-chip b { color: #6ee7b7; font-weight: 800; }
+    .screen-chip svg { width: 13px; height: 13px; color: var(--gold); }
+    .screen-body {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.4vw, 26px) clamp(16px, 4vw, 40px) max(30px, calc(env(safe-area-inset-bottom) + 18px));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .screen-body > * { animation: splashRise 0.55s var(--ease) both; }
+    .screen-body > *:nth-child(2) { animation-delay: 0.05s; }
+    .screen-body > *:nth-child(3) { animation-delay: 0.1s; }
+    .screen-note { font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 62ch; }
+
+    /* Chapter cards */
+    .chapter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .chapter-card {
+      --ch: #34d399;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      text-align: left;
+      padding: 22px 22px 18px;
+      border-radius: 26px;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(420px 220px at 0% 0%, color-mix(in srgb, var(--ch) 17%, transparent), transparent 70%),
+        linear-gradient(155deg, rgba(23, 30, 47, 0.92), rgba(9, 13, 22, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      color: var(--text);
+      font-family: var(--font);
+      transition: transform 0.28s var(--ease), border-color 0.28s, box-shadow 0.28s;
+    }
+    .chapter-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--ch) 58%, transparent);
+      box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.95), 0 0 46px -18px color-mix(in srgb, var(--ch) 70%, transparent);
+    }
+    .chapter-card:active { transform: translateY(-1px) scale(0.992); }
+    .chapter-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .chapter-card[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .chapter-card .ch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .chapter-card .ch-num {
+      font-family: var(--font-display);
+      font-size: clamp(46px, 5.4vw, 64px);
+      font-weight: 800;
+      line-height: 0.85;
+      letter-spacing: -0.05em;
+      color: transparent;
+      -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ch) 82%, white 10%);
+      opacity: 0.95;
+    }
+    .chapter-card .ch-count {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+    .chapter-card .ch-count b { color: var(--ch); }
+    .chapter-card h3 {
+      margin-top: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.2vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .chapter-card p { margin-top: 5px; font-size: 13px; line-height: 1.55; color: var(--muted); max-width: 46ch; }
+    .chapter-card .ch-foot {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chapter-card .ch-pips { display: flex; gap: 5px; flex: 1; }
+    .chapter-card .ch-pips u { flex: 1; max-width: 34px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.09); text-decoration: none; }
+    .chapter-card .ch-pips u.on { background: var(--ch); box-shadow: 0 0 10px -1px var(--ch); }
+    .chapter-card .ch-pips u.cur { background: rgba(255, 255, 255, 0.42); }
+    .chapter-card .ch-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ch);
+      white-space: nowrap;
+    }
+    .chapter-card .ch-go svg { width: 15px; height: 15px; transition: transform 0.25s var(--ease); }
+    .chapter-card:hover .ch-go svg { transform: translateX(3px); }
+
+    /* Level cards */
+    .level-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .level-card {
+      --ch: #34d399;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 128px;
+      padding: 16px 16px 14px;
+      text-align: left;
+      border-radius: 22px;
+      cursor: pointer;
+      background: linear-gradient(160deg, rgba(22, 29, 45, 0.88), rgba(9, 13, 22, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-family: var(--font);
+      transition: transform 0.24s var(--ease), border-color 0.24s, box-shadow 0.24s, background 0.24s;
+    }
+    .level-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--ch) 55%, transparent);
+      box-shadow: 0 26px 50px -28px rgba(0, 0, 0, 0.95), 0 0 40px -20px color-mix(in srgb, var(--ch) 75%, transparent);
+    }
+    .level-card:active { transform: translateY(-1px) scale(0.99); }
+    .level-card.current {
+      border-color: color-mix(in srgb, var(--ch) 75%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--ch) 45%, transparent), 0 0 44px -16px color-mix(in srgb, var(--ch) 75%, transparent);
+    }
+    .level-card.done {
+      background:
+        radial-gradient(320px 180px at 100% 0%, color-mix(in srgb, var(--ch) 14%, transparent), transparent 70%),
+        linear-gradient(160deg, rgba(22, 29, 45, 0.9), rgba(9, 13, 22, 0.93));
+    }
+    .level-card .lc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .level-card .lc-num {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #e2e8f0;
+    }
+    .level-card.done .lc-num { color: var(--ch); }
+    .level-card .lc-stars { display: inline-flex; gap: 2px; padding-top: 3px; }
+    .level-card .lc-stars svg { width: 14px; height: 14px; }
+    .level-card .lc-stars .off { opacity: 0.2; filter: grayscale(1); }
+    .level-card .lc-info { min-width: 0; }
+    .level-card h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .level-card p {
+      margin-top: 3px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .level-card .lc-tag {
+      position: absolute;
+      top: 14px; right: 14px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ch) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ch) 45%, transparent);
+      color: color-mix(in srgb, var(--ch) 80%, white);
+    }
+    .lv-complete {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--ch) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ch) 38%, transparent);
+      color: color-mix(in srgb, var(--ch) 78%, white);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* HUD v2 */
+    .hud-wrap {
+      padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    }
+    .hud {
+      max-width: 900px;
+      padding: 10px 12px 12px 12px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(20, 27, 43, 0.86), rgba(10, 14, 24, 0.84));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 24px 60px -20px rgba(0, 0, 0, 0.8),
+        0 0 50px -26px color-mix(in srgb, var(--ch, #34d399) 80%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: box-shadow 0.5s ease;
+    }
+    .hud-top { gap: 10px; }
+    .hud-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hud-home {
+      flex: none;
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.12s;
+    }
+    .hud-home svg { width: 17px; height: 17px; }
+    .hud-home:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .hud-home:active { transform: scale(0.92); }
+    .hud-lvl { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hud-lvl .lvl-num { font-size: 26px; }
+    .hud-lvl .lvl-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1; }
+    .hud-chapter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ch, #34d399);
+      white-space: nowrap;
+      max-width: 230px;
+    }
+    .hud-chapter span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hud-chapter i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; flex: none; }
+    .hud-of { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--dim); }
+    .hud-right { gap: 6px; }
+    .hud .pill { height: 36px; border-radius: 12px; }
+    .hud .icon-btn { width: 36px; height: 36px; border-radius: 12px; }
+    .hud .icon-btn svg { width: 17px; height: 17px; }
+    #levels-btn { color: var(--ch, var(--muted)); border-color: color-mix(in srgb, var(--ch, #fff) 26%, transparent); background: color-mix(in srgb, var(--ch) 10%, transparent); }
+    .progress { gap: 3px; margin-top: 10px; }
+    .progress .seg { height: 3px; }
+    .progress .seg.ch-start { margin-left: 7px; }
+    .progress .seg.ch-start:first-child { margin-left: 0; }
+    .progress .seg::after { background: linear-gradient(90deg, var(--ch, #34d399), #22d3ee); box-shadow: 0 0 10px color-mix(in srgb, var(--ch, #34d399) 70%, transparent); }
+
+    /* Objective as a slim brief chip */
+    .objective { padding: 16px 18px 0; gap: 7px; }
+    .obj-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 9.5px;
+      letter-spacing: 0.26em;
+      color: color-mix(in srgb, var(--ch, #34d399) 82%, white);
+    }
+    .obj-label::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 9px currentColor;
+    }
+    #subtitle { font-size: clamp(17px, 2.4vw, 20px); }
+
+    /* Dialog option rows (how to play / reset progress) */
+    .dialog-close-x {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 34px; height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .dialog-close-x:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .help-list { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 4px; text-align: left; }
+    .help-row { display: flex; gap: 12px; align-items: flex-start; padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.06); }
+    .help-row i {
+      flex: none;
+      width: 28px; height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+    }
+    .help-row i svg { width: 15px; height: 15px; }
+    .help-row b { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .help-row span { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .menu-body { grid-template-columns: 1fr; align-items: start; gap: 22px; padding: 18px 0 8px; }
+      .menu-panel { max-width: 520px; }
+      .level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .menu-word { font-size: clamp(46px, 15vw, 72px); }
+      .menu-tag { font-size: 14px; margin-top: 16px; }
+      .menu-cta { margin-top: 22px; }
+      .menu-opts { margin-top: 18px; }
+      .menu-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .hud-chapter { max-width: 112px; }
+      .hud .pill.time { display: none; }
+    }
+    @media (max-width: 520px) {
+      .chapter-grid { grid-template-columns: 1fr; }
+      .chapter-card { padding: 18px 16px 14px; }
+      .level-card { min-height: 112px; padding: 13px 13px 12px; gap: 14px; }
+      .level-card .lc-num { font-size: 25px; }
+      .level-card h4 { font-size: 13.5px; }
+      .level-card p { font-size: 11.5px; }
+      .level-card .lc-stars svg { width: 12px; height: 12px; }
+      .screen-chip { display: none; }
+      .hud { padding: 8px 9px 10px; border-radius: 18px; }
+      .hud-home { width: 34px; height: 34px; }
+      .hud-lvl .lvl-num { font-size: 22px; }
+      .hud-chapter { max-width: none; font-size: 9px; letter-spacing: 0.1em; }
+      .hud-chapter span { font-size: 0; }
+      .hud-chapter span::after { content: attr(data-short); font-size: 10px; letter-spacing: 0.12em; }
+      .hud-right { gap: 5px; }
+      .hud .pill { height: 34px; padding: 0 9px; }
+      .hud .icon-btn { width: 34px; height: 34px; }
+      .panel-top { gap: 14px; }
+    }
+    @media (max-height: 640px) {
+      .menu-body { padding: 10px 0 4px; }
+      .menu-word { font-size: clamp(40px, 10vh, 64px); }
+      .menu-kicker { margin-bottom: 10px; }
+      .menu-tag { margin-top: 12px; }
+      .menu-cta { margin-top: 16px; }
+      .menu-panel { padding: 16px 16px 14px; }
+      .splash-word { margin-top: 18px; }
+      .splash-bar { margin-top: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring-fill { transition: none; }
+    }
   </style>
 </head>
-<body>
+<body data-view="splash">
 
-  <header class="hud-wrap">
-    <div class="hud">
-      <div class="hud-top">
-        <div class="brand"><div class="brand-mark"></div><span class="brand-text">One-Tap Fakeout</span></div>
-        <div class="lvl-block">
-          <span class="lvl-label">Level</span>
-          <span class="lvl-num" id="lvl-text">01</span>
-        </div>
-        <div class="hud-right">
-          <div class="pill fails" id="fail-pill" title="Level fails (3 = Game Over)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
-            <span id="fail-text">0</span>
-          </div>
-          <div class="pill time" id="time-pill" title="Time">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
-            <span id="time-text">00:00</span>
-          </div>
-          <button class="icon-btn" id="levels-btn" aria-label="Select level" title="Select level (L)"></button>
-          <button class="icon-btn" id="reset-btn" aria-label="Reset level" title="Reset level (R)"></button>
-          <button class="icon-btn" id="mute-btn" aria-label="Toggle sound" title="Toggle sound"></button>
-        </div>
-      </div>
-      <div class="progress" id="progress"></div>
+  <!-- Splash / loading screen -->
+  <div id="splash" class="splash" role="status" aria-live="polite" aria-label="Loading One-Tap Fakeout">
+    <div class="splash-core">
+      <div class="splash-mark" aria-hidden="true"></div>
+      <div class="splash-word"><span>ONE-TAP</span><b>FAKEOUT</b></div>
+      <div class="splash-bar"><i id="splash-fill"></i></div>
+      <div class="splash-meta"><span id="splash-msg">Traps set ho rahe hain…</span><b id="splash-pct">0%</b></div>
     </div>
-  </header>
-
-  <div class="objective">
-    <span class="obj-label">Objective</span>
-    <div id="subtitle"></div>
+    <div class="splash-foot">35 levels · ek tap · zero bharosa</div>
   </div>
 
-  <div id="stage"></div>
-  <div id="flash" class="flash"></div>
-  <div id="toast" class="toast"></div>
+  <!-- Main menu -->
+  <main id="menu" class="menu-screen" aria-label="Main menu">
+    <div class="menu-top">
+      <div class="m-brand"><div class="brand-mark"></div><span>One-Tap Fakeout</span></div>
+      <button type="button" class="ghost-opt" id="menu-sound" aria-label="Toggle sound"></button>
+    </div>
+
+    <div class="menu-body">
+      <section class="menu-hero">
+        <p class="menu-kicker">Ek tap. Ek dhoka. Har level.</p>
+        <h1 class="menu-word"><span>ONE-TAP</span><b>FAKEOUT</b></h1>
+        <p class="menu-tag">Har level ka prompt kuch aur kehta hai, jeetne ka tareeka kuch aur hota hai. 35 traps, zero hints — sahi tap tumhe khud dhoondna hai.</p>
+        <div class="menu-cta">
+          <button type="button" class="play-btn" id="play-btn">
+            <span>Play</span>
+            <span class="play-ico" aria-hidden="true"></span>
+          </button>
+          <div class="play-note" id="play-note"></div>
+        </div>
+        <div class="menu-opts">
+          <button type="button" class="ghost-opt" id="menu-how"></button>
+          <button type="button" class="ghost-opt danger" id="menu-reset"></button>
+        </div>
+      </section>
+
+      <aside class="menu-panel" aria-label="Your progress">
+        <div class="panel-head"><span>Aapka safar</span><span id="menu-pct">0% cleared</span></div>
+        <div class="panel-top">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 108 108" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#34d399" />
+                  <stop offset="1" stop-color="#818cf8" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="54" cy="54" r="46" />
+              <circle class="ring-fill" id="ring-fill" cx="54" cy="54" r="46" />
+            </svg>
+            <div class="ring-text"><b id="ring-num">00</b><span id="ring-of">of 35</span></div>
+          </div>
+          <div class="panel-kpis">
+            <div class="kpi"><b class="gold" id="kpi-stars">0</b><span id="kpi-stars-of">stars</span></div>
+            <div class="kpi"><b id="kpi-best">–</b><span>best run fails</span></div>
+            <div class="kpi"><b id="kpi-filled">0</b><span>chapters started</span></div>
+          </div>
+        </div>
+        <div class="panel-chapters" id="menu-chapters"></div>
+      </aside>
+    </div>
+
+    <div class="menu-foot">
+      <span>Chapter chuno, level chuno, trap pehchano.</span>
+      <span class="menu-keys">Keyboard: <kbd>L</kbd> chapters · <kbd>R</kbd> reset level · <kbd>Esc</kbd> back</span>
+    </div>
+  </main>
+
+  <!-- Game -->
+  <div id="app">
+    <header class="hud-wrap">
+      <div class="hud">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button type="button" class="hud-home" id="hud-home" aria-label="Main menu" title="Main menu"></button>
+            <div class="hud-lvl">
+              <span class="lvl-num" id="lvl-text">01</span>
+              <div class="lvl-meta">
+                <span class="hud-chapter"><i></i><span id="hud-chapter-name">Chapter 01</span></span>
+                <span class="hud-of" id="hud-of">of 35</span>
+              </div>
+            </div>
+          </div>
+          <div class="hud-right">
+            <div class="pill fails" id="fail-pill" title="Level fails (3 = Game Over)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+              <span id="fail-text">0</span>
+            </div>
+            <div class="pill time" id="time-pill" title="Time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
+              <span id="time-text">00:00</span>
+            </div>
+            <button type="button" class="icon-btn" id="levels-btn" aria-label="Select level" title="Chapters & levels (L)"></button>
+            <button type="button" class="icon-btn" id="reset-btn" aria-label="Reset level" title="Reset level (R)"></button>
+            <button type="button" class="icon-btn" id="mute-btn" aria-label="Toggle sound" title="Toggle sound"></button>
+          </div>
+        </div>
+        <div class="progress" id="progress"></div>
+      </div>
+    </header>
+
+    <div class="objective">
+      <span class="obj-label">Objective</span>
+      <div id="subtitle"></div>
+    </div>
+
+    <div id="stage"></div>
+    <div id="flash" class="flash"></div>
+    <div id="toast" class="toast"></div>
+  </div>
 
   <!-- 1. Game Queue Engine -->
   <script>
@@ -1623,6 +2567,24 @@
       const levelsBtn = document.getElementById('levels-btn');
       const progressEl = document.getElementById('progress');
       const subtitleEl = document.getElementById('subtitle');
+      const splashEl = document.getElementById('splash');
+      const playBtn = document.getElementById('play-btn');
+      const playNote = document.getElementById('play-note');
+      const menuSound = document.getElementById('menu-sound');
+      const menuHow = document.getElementById('menu-how');
+      const menuReset = document.getElementById('menu-reset');
+      const menuPct = document.getElementById('menu-pct');
+      const menuChaptersEl = document.getElementById('menu-chapters');
+      const ringFill = document.getElementById('ring-fill');
+      const ringNum = document.getElementById('ring-num');
+      const ringOf = document.getElementById('ring-of');
+      const kpiStars = document.getElementById('kpi-stars');
+      const kpiStarsOf = document.getElementById('kpi-stars-of');
+      const kpiBest = document.getElementById('kpi-best');
+      const kpiFilled = document.getElementById('kpi-filled');
+      const hudHome = document.getElementById('hud-home');
+      const hudChapterName = document.getElementById('hud-chapter-name');
+      const hudOf = document.getElementById('hud-of');
 
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1673,8 +2635,40 @@
         bulb:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>',
         star(i) {
           return `<svg viewBox="0 0 24 24"><defs><linearGradient id="sg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path fill="url(#sg${i})" stroke="#fbbf24" stroke-width="1" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
-        }
+        },
+        play:     '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8c0 .9 1 1.5 1.8 1L20 13c.8-.5.8-1.6 0-2.1L8.8 3.6C8 3.1 7 3.7 7 4.6z"/></svg>',
+        info:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg>',
+        trash:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12.2c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v5.5M14 11v5.5"/></svg>',
+        home:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 001 1h3.4v-4.6h3.6V20h3.4a1 1 0 001-1V9.6"/></svg>',
+        back:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+        check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>'
       };
+
+      /* ---------- Chapters (7 levels each, 35 total) ---------- */
+      const CHAPTER_SIZE = 7;
+      const CHAPTER_DEFS = [
+        { name: 'Pehla Dhoka',   tagline: 'Aasan lagta hai — par pehla tap hi dhoka deta hai.', color: '#34d399', glow: 'rgba(52, 211, 153, 0.18)' },
+        { name: 'Ulta Chakkar',  tagline: 'Jo dikhta hai, wahi nahi hai. Aankh se zyada dimaag lagao.', color: '#22d3ee', glow: 'rgba(34, 211, 238, 0.17)' },
+        { name: 'Gehra Paani',   tagline: 'Ab drag, hold aur timing — traps bhi gehre hue hain.', color: '#818cf8', glow: 'rgba(129, 140, 248, 0.2)' },
+        { name: 'Jaal Bichhao',  tagline: 'Har button ke paas ek plan hai. Sahi wala sirf ek.', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.15)' },
+        { name: 'Aakhri Chaal',  tagline: 'Final boss energy — poora dimaag laga do.', color: '#fb7185', glow: 'rgba(251, 113, 133, 0.18)' }
+      ];
+      const chapterOf = (idx) => Math.min(CHAPTER_DEFS.length - 1, Math.max(0, Math.floor(idx / CHAPTER_SIZE)));
+
+      /* Live chapter list: only chapters that have at least one loaded level count. */
+      function chapterList() {
+        const total = window.Game.levels.length;
+        return CHAPTER_DEFS.map((def, ci) => {
+          const from = ci * CHAPTER_SIZE;
+          const count = Math.max(0, Math.min(CHAPTER_SIZE, total - from));
+          let cleared = 0, stars = 0;
+          for (let i = from; i < from + count; i++) {
+            const rec = progress[i];
+            if (rec) { cleared++; stars += rec.stars || 0; }
+          }
+          return { ...def, ci, from, count, cleared, stars };
+        });
+      }
 
       const BEST_KEY = 'onetap-fakeout-best';
       const PROGRESS_KEY = 'onetap-fakeout-progress';
@@ -1827,14 +2821,231 @@
         }, 110);
       }
 
-      function renderMute() { muteBtn.innerHTML = muted ? ICON.soundOff : ICON.soundOn; }
-      muteBtn.onclick = () => { muted = !muted; renderMute(); };
+      function renderMute() {
+        muteBtn.innerHTML = muted ? ICON.soundOff : ICON.soundOn;
+        if (menuSound) {
+          menuSound.innerHTML = (muted ? ICON.soundOff : ICON.soundOn) + `<span>Sound ${muted ? 'off' : 'on'}</span>`;
+        }
+      }
+      const toggleMute = () => { muted = !muted; renderMute(); };
+      muteBtn.onclick = toggleMute;
+      if (menuSound) menuSound.onclick = toggleMute;
       renderMute();
 
       if (resetBtn) resetBtn.innerHTML = ICON.reset;
       if (levelsBtn) {
         levelsBtn.innerHTML = ICON.grid;
         levelsBtn.onclick = openLevelSelect;
+      }
+      if (hudHome) {
+        hudHome.innerHTML = ICON.home;
+        hudHome.onclick = goMenuFromGame;
+      }
+      if (playBtn) {
+        playBtn.querySelector('.play-ico').innerHTML = ICON.play;
+        playBtn.onclick = openChaptersFromMenu;
+      }
+      if (menuHow) {
+        menuHow.innerHTML = ICON.info + '<span>How to play</span>';
+        menuHow.onclick = openHowTo;
+      }
+      if (menuReset) {
+        menuReset.innerHTML = ICON.trash + '<span>Reset progress</span>';
+        menuReset.onclick = openResetProgress;
+      }
+
+      /* ---------- Views: splash → menu → game ---------- */
+      let view = 'splash';
+      function setView(next) {
+        view = next;
+        document.body.dataset.view = next;
+        if (next !== 'game') {
+          document.querySelectorAll('.overlay:not(.closing)').forEach((o) => o.remove());
+          activeOverlay = null;
+        }
+      }
+
+      /* ---------- Splash / loading screen ---------- */
+      let splashDone = false;
+      let splashRaf = 0;
+      let splashTimer = 0;
+
+      function runSplash() {
+        const fill = document.getElementById('splash-fill');
+        const pct = document.getElementById('splash-pct');
+        const msg = document.getElementById('splash-msg');
+        const steps = [
+          [0, 'Traps set ho rahe hain…'],
+          [34, '35 levels load ho rahe hain…'],
+          [68, 'Aankhein kholo…'],
+          [94, 'Taiyaar!']
+        ];
+        const dur = 2400;
+        const t0 = performance.now();
+
+        const frame = (now) => {
+          if (splashDone) return;
+          const p = Math.min(1, (now - t0) / dur);
+          const v = Math.round((1 - Math.pow(1 - p, 2.2)) * 100);
+          fill.style.width = v + '%';
+          pct.textContent = v + '%';
+          for (let i = steps.length - 1; i >= 0; i--) {
+            if (v >= steps[i][0]) { msg.textContent = steps[i][1]; break; }
+          }
+          if (p < 1) splashRaf = requestAnimationFrame(frame);
+        };
+        splashRaf = requestAnimationFrame(frame);
+
+        const finish = () => {
+          if (splashDone) return;
+          splashDone = true;
+          cancelAnimationFrame(splashRaf);
+          clearTimeout(splashTimer);
+          fill.style.width = '100%';
+          pct.textContent = '100%';
+          splashEl.classList.add('out');
+          goMenu();
+          setTimeout(() => { splashEl.style.display = 'none'; }, 700);
+        };
+
+        splashTimer = setTimeout(finish, dur + 200);
+        const skip = () => { if (!splashDone && performance.now() - t0 > 250) finish(); };
+        splashEl.addEventListener('pointerdown', skip);
+        window.addEventListener('keydown', (e) => {
+          if (view === 'splash' && !e.metaKey && !e.ctrlKey && !e.altKey) skip();
+        });
+      }
+
+      /* ---------- Main menu ---------- */
+      let menuPrimed = false;
+      function goMenu() {
+        setView('menu');
+        renderMenu();
+      }
+
+      function goMenuFromGame() {
+        if (screenCtx || screensClosing) return;
+        commitLevelTime();
+        if (typeof activeCleanup === 'function') {
+          activeCleanup();
+          activeCleanup = null;
+        }
+        beep(300, 0.08, 'triangle', 0.07);
+        goMenu();
+      }
+
+      function renderMenu() {
+        const total = window.Game.levels.length;
+        const chs = chapterList().filter((c) => c.count > 0);
+        const cleared = chs.reduce((a, c) => a + c.cleared, 0);
+        const stars = chs.reduce((a, c) => a + c.stars, 0);
+        const totalStars = total * 3;
+        const pct = total ? Math.round((cleared / total) * 100) : 0;
+        const C = 2 * Math.PI * 46;
+
+        ringFill.style.strokeDasharray = C.toFixed(2);
+        ringFill.style.strokeDashoffset = C.toFixed(2);
+        ringNum.textContent = pad2(cleared);
+        ringOf.textContent = 'of ' + total;
+        menuPct.textContent = pct + '% cleared';
+        kpiStars.textContent = stars;
+        kpiStarsOf.textContent = `stars, ${totalStars} tak`;
+        const best = readBest();
+        kpiBest.textContent = best === null ? '–' : best;
+        if (kpiFilled) kpiFilled.textContent = chs.filter((c) => c.cleared > 0).length;
+
+        if (!menuPrimed) {
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            ringFill.style.strokeDashoffset = (C * (1 - cleared / Math.max(1, total))).toFixed(2);
+          }));
+          menuPrimed = true;
+        } else {
+          ringFill.style.strokeDashoffset = (C * (1 - cleared / Math.max(1, total))).toFixed(2);
+        }
+
+        // Play note: what happens next if you press Play
+        let nextIdx = -1;
+        for (let i = 0; i < total; i++) { if (!progress[i]) { nextIdx = i; break; } }
+        if (nextIdx === -1) {
+          playNote.innerHTML = cleared ? 'Sab levels clear hain — <b>dobara khelo</b>' : '';
+        } else if (cleared === 0) {
+          playNote.innerHTML = `<b>${total} levels</b> · Chapter 01 se shuru karo`;
+        } else {
+          const def = CHAPTER_DEFS[chapterOf(nextIdx)];
+          playNote.innerHTML = `Agla padav: <b>Level ${pad2(nextIdx + 1)} · ${def.name}</b>`;
+        }
+
+        menuChaptersEl.innerHTML = chs.map((c) => {
+          let pips = '';
+          for (let k = 0; k < c.count; k++) {
+            pips += `<u class="${progress[c.from + k] ? 'on' : ''}"></u>`;
+          }
+          return `<div class="pch" style="--c:${c.color}"><i></i><em>${c.name}</em><div class="pch-bar">${pips}</div><b>${c.cleared}/${c.count}</b></div>`;
+        }).join('');
+      }
+
+      /* ---------- Menu dialogs (how to play / reset progress) ---------- */
+      function openInfoDialog(html, after) {
+        if (activeOverlay) return;
+        const overlay = document.createElement('div');
+        overlay.className = 'overlay levels';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.innerHTML = `<div class="modal" style="max-width:430px;">
+          <button type="button" class="dialog-close-x" aria-label="Close">×</button>
+          ${html}
+        </div>`;
+        document.body.appendChild(overlay);
+        activeOverlay = overlay;
+        let closing = false;
+        const close = () => {
+          if (closing) return;
+          closing = true;
+          beep(280, 0.09, 'triangle', 0.08);
+          closeOverlay(overlay, () => { if (after) after(); });
+        };
+        overlay.querySelector('.dialog-close-x').onclick = close;
+        overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
+        overlay._close = close;
+        const focusEl = overlay.querySelector('[data-autofocus]') || overlay.querySelector('.dialog-close-x');
+        setTimeout(() => focusEl.focus({ preventScroll: true }), 350);
+        return overlay;
+      }
+
+      function openHowTo() {
+        openInfoDialog(`
+          <div class="eyebrow" style="color:var(--emerald);">How to play</div>
+          <h2 style="font-size:23px;">Har level ek dhoka hai</h2>
+          <div class="help-list">
+            <div class="help-row"><i>${ICON.bulb}</i><div><b>Prompt pe bharosa mat karo</b><span>Har level kuch karne ko kehta hai, par jeetne ka tareeka kuch aur hota hai. Sahi tap, drag ya hold khud dhoondo.</span></div></div>
+            <div class="help-row"><i>${ICON.reset}</i><div><b>Teen fails = Game Over</b><span>Ek level me 3 baar galat hua to retry karo. Reset button ya <kbd>R</kbd> se level dobara shuru hota hai, fails nahi ghatte.</span></div></div>
+            <div class="help-row"><i>${ICON.grid}</i><div><b>Chapters aur levels</b><span>Play dabao, chapter chuno, phir koi bhi level seedha kholo. Kuch bhi locked nahi hai.</span></div></div>
+            <div class="help-row"><i>${ICON.star(0)}</i><div><b>Stars aur best run</b><span>Bina fail ke clear karo to 3 stars. Progress isi browser me save rehti hai.</span></div></div>
+          </div>
+        `);
+      }
+
+      function openResetProgress() {
+        openInfoDialog(`
+          <div class="eyebrow" style="color:var(--danger);">Reset progress</div>
+          <h2 style="font-size:23px;">Sab progress mita dein?</h2>
+          <p class="sub" style="margin-top:10px;color:var(--muted);font-size:13.5px;line-height:1.6;">Saare cleared levels, stars aur best run fails hat jayenge. Ye wapas nahi aayenge.</p>
+          <div class="modal-actions" style="margin-top:20px;">
+            <button type="button" class="btn btn-ghost" id="reset-cancel" data-autofocus style="padding:14px 16px;">Cancel</button>
+            <button type="button" class="btn btn-red btn-cta" id="reset-confirm">Reset</button>
+          </div>
+        `, null);
+        const overlay = activeOverlay;
+        overlay.querySelector('#reset-cancel').onclick = () => overlay._close();
+        overlay.querySelector('#reset-confirm').onclick = () => {
+          progress = {};
+          saveProgress();
+          try { localStorage.removeItem(BEST_KEY); } catch (_) {}
+          menuPrimed = false;
+          beep(220, 0.18, 'triangle', 0.1);
+          overlay._close();
+          renderMenu();
+        };
       }
 
       /* Time played on a level that is being abandoned (reset / game over) is still counted,
@@ -1863,7 +3074,8 @@
         const n = window.Game.levels.length;
         for (let i = 0; i < n; i++) {
           const s = document.createElement('div');
-          s.className = 'seg';
+          // A slightly bigger gap before every 7th segment marks the chapter boundaries.
+          s.className = 'seg' + (i > 0 && i % CHAPTER_SIZE === 0 ? ' ch-start' : '');
           progressEl.appendChild(s);
         }
       }
@@ -1872,6 +3084,18 @@
           seg.classList.toggle('done', i < idx);
           seg.classList.toggle('current', i === idx);
         });
+      }
+      // HUD accent color + chapter label follow the chapter of the current level.
+      function applyChapterChrome(idx) {
+        const n = window.Game.levels.length;
+        if (!n) return;
+        const ci = chapterOf(Math.min(Math.max(0, idx), n - 1));
+        const def = CHAPTER_DEFS[ci];
+        document.body.style.setProperty('--ch', def.color);
+        if (hudChapterName) {
+          hudChapterName.textContent = `Chapter ${pad2(ci + 1)} · ${def.name}`;
+          hudChapterName.dataset.short = `Ch ${pad2(ci + 1)}`;
+        }
       }
       function setLevelNumber(text) {
         lvlText.textContent = text;
@@ -1908,92 +3132,258 @@
         loadLevel(0);
       }
 
-      /* ---------- Level select window ---------- */
-      function openLevelSelect() {
-        if (activeOverlay || locked) return;
+      /* ---------- Full-screen navigation: chapters → levels ---------- */
+      let screenStack = [];
+      let screenCtx = null; // { origin: 'game' | 'menu', returnIdx }
+      let screensClosing = false;
 
-        // Pause the running level: elapsed time is counted and the level's timers stop
-        // while the window is open. Closing without picking restarts the same level.
-        commitLevelTime();
-        if (typeof activeCleanup === 'function') {
-          activeCleanup();
-          activeCleanup = null;
+      function beginScreens(origin) {
+        if (screenCtx) return;
+        screensClosing = false;
+        screenCtx = { origin, returnIdx: currentIdx };
+        if (origin === 'game') {
+          // Pause the running level: count elapsed time and stop the level's timers.
+          commitLevelTime();
+          if (typeof activeCleanup === 'function') {
+            activeCleanup();
+            activeCleanup = null;
+          }
+          toast.classList.remove('show');
         }
-        const returnIdx = currentIdx;
+      }
 
-        const overlay = document.createElement('div');
-        overlay.className = 'overlay levels';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-label', 'Select level');
+      // Close every open screen layer, then run cb(ctx).
+      function closeScreens(cb) {
+        const ctx = screenCtx;
+        if (!ctx) { if (cb) cb(null); return; }
+        if (screensClosing) return;
+        screensClosing = true;
+        screenCtx = null;
+        const els = screenStack.map((s) => s.el);
+        screenStack = [];
+        els.forEach((el) => el.classList.add('closing'));
+        setTimeout(() => {
+          els.forEach((el) => el.remove());
+          screensClosing = false;
+          if (cb) cb(ctx);
+        }, 270);
+      }
 
-        const sheet = document.createElement('div');
-        sheet.className = 'levelsheet';
-        sheet.innerHTML = `
-          <div class="levelsheet-head">
-            <div>
-              <div class="levelsheet-title">Select level</div>
-              <div class="levelsheet-sub" id="ls-sub"></div>
+      // Back / Esc: drop the top layer; from the chapters layer return to menu or resume the level.
+      function backScreen() {
+        if (!screenCtx || screensClosing) return;
+        if (screenStack.length > 1) {
+          const top = screenStack.pop();
+          top.el.classList.add('closing');
+          setTimeout(() => top.el.remove(), 270);
+          beep(300, 0.08, 'triangle', 0.07);
+          const prev = screenStack[screenStack.length - 1];
+          if (prev && prev.refocus) prev.refocus();
+          return;
+        }
+        dismissScreens();
+      }
+
+      function dismissScreens() {
+        if (!screenCtx || screensClosing) return;
+        beep(280, 0.09, 'triangle', 0.08);
+        closeScreens((ctx) => {
+          if (ctx && ctx.origin === 'game') {
+            setView('game');
+            loadLevel(ctx.returnIdx, { keepFails: true });
+          } else {
+            goMenu();
+          }
+        });
+      }
+
+      function pushScreen(el, refocus) {
+        document.body.appendChild(el);
+        screenStack.push({ el, refocus: refocus || null });
+      }
+
+      function pickLevel(i) {
+        if (!screenCtx || screensClosing) return;
+        beep(660, 0.1, 'triangle');
+        closeScreens((ctx) => {
+          if (ctx && ctx.origin === 'menu') {
+            // A run started from the main menu begins with fresh run stats.
+            fails = 0;
+            totalTime = 0;
+            failText.textContent = '0';
+          }
+          currentIdx = i;
+          setView('game');
+          loadLevel(i);
+        });
+      }
+
+      // In-game HUD button / L key: opens the full-screen chapter select with the current level paused.
+      function openLevelSelect() {
+        if (activeOverlay || locked || screenCtx || screensClosing || view !== 'game') return;
+        beginScreens('game');
+        openChaptersScreen();
+      }
+
+      // Main menu Play button.
+      function openChaptersFromMenu() {
+        if (screenCtx || screensClosing || activeOverlay) return;
+        beep(520, 0.08, 'triangle', 0.09);
+        beginScreens('menu');
+        openChaptersScreen();
+      }
+
+      function openChaptersScreen() {
+        const chs = chapterList();
+        const total = window.Game.levels.length;
+        const cleared = chs.reduce((a, c) => a + c.cleared, 0);
+        const ctx = screenCtx;
+
+        const el = document.createElement('section');
+        el.className = 'screen chapters';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-label', 'Select chapter');
+        el.innerHTML = `
+          <div class="screen-bar">
+            <div class="screen-bar-inner">
+              <button type="button" class="back-btn" data-back aria-label="Back">${ICON.back}</button>
+              <div class="screen-heading">
+                <div class="screen-kicker"><i></i>Chapter select</div>
+                <h2 class="screen-title">Apna chapter chuno</h2>
+              </div>
+              <span class="screen-chip"><b>${cleared}</b> / ${total} cleared</span>
             </div>
-            <button type="button" class="levelsheet-close" id="ls-close" aria-label="Close level select">×</button>
           </div>
-          <div class="lvl-grid" id="ls-grid"></div>
-          <div class="levelsheet-foot">Pick any level to jump in · Esc to close</div>
+          <div class="screen-body">
+            <p class="screen-note">Har chapter me ${CHAPTER_SIZE} levels hain. Chapter kholo aur koi bhi level seedha khelo — kuch bhi locked nahi hai.</p>
+            <div class="chapter-grid"></div>
+          </div>
         `;
 
-        const total = window.Game.levels.length;
-        const cleared = Object.keys(progress).length;
-        sheet.querySelector('#ls-sub').textContent = `${cleared} / ${total} cleared`;
+        const grid = el.querySelector('.chapter-grid');
+        chs.forEach((c) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'chapter-card';
+          card.style.setProperty('--ch', c.color);
 
-        const grid = sheet.querySelector('#ls-grid');
-        const tiles = [];
-        for (let i = 0; i < total; i++) {
+          if (!c.count) {
+            card.disabled = true;
+            card.innerHTML = `
+              <div class="ch-top"><span class="ch-num">${pad2(c.ci + 1)}</span></div>
+              <h3>${c.name}</h3>
+              <p>Is chapter ki level files abhi load nahi hui.</p>
+            `;
+            grid.appendChild(card);
+            return;
+          }
+
+          let pips = '';
+          for (let k = 0; k < c.count; k++) {
+            const idx = c.from + k;
+            const cls = progress[idx] ? 'on' : (ctx && ctx.origin === 'game' && idx === ctx.returnIdx ? 'cur' : '');
+            pips += `<u class="${cls}"></u>`;
+          }
+          card.dataset.chapter = String(c.ci);
+          card.setAttribute('aria-label', `Chapter ${c.ci + 1}, ${c.name}: ${c.cleared} of ${c.count} cleared`);
+          card.innerHTML = `
+            <div class="ch-top">
+              <span class="ch-num">${pad2(c.ci + 1)}</span>
+              <span class="ch-count"><b>${c.cleared}</b> / ${c.count} clear</span>
+            </div>
+            <h3>${c.name}</h3>
+            <p>${c.tagline}</p>
+            <div class="ch-foot">
+              <div class="ch-pips">${pips}</div>
+              <span class="ch-go">${c.cleared >= c.count ? 'Dobara khelo' : 'Kholo'} ${ICON.arrow}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openLevelsScreen(c.ci, card));
+          grid.appendChild(card);
+        });
+
+        el.querySelector('[data-back]').addEventListener('click', backScreen);
+        pushScreen(el);
+        setTimeout(() => {
+          if (!el.isConnected) return;
+          const first = grid.querySelector('.chapter-card:not([disabled])');
+          if (first) first.focus({ preventScroll: true });
+        }, 90);
+      }
+
+      function openLevelsScreen(ci, opener) {
+        const c = chapterList()[ci];
+        if (!c || !c.count) return;
+        const ctx = screenCtx;
+
+        const el = document.createElement('section');
+        el.className = 'screen levelsel';
+        el.style.setProperty('--ch', c.color);
+        el.style.setProperty('--screen-glow', c.glow);
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-label', `Chapter ${c.ci + 1}: ${c.name} levels`);
+        el.innerHTML = `
+          <div class="screen-bar">
+            <div class="screen-bar-inner">
+              <button type="button" class="back-btn" data-back aria-label="Back to chapters">${ICON.back}</button>
+              <div class="screen-heading">
+                <div class="screen-kicker"><i></i>Chapter ${pad2(c.ci + 1)} · ${c.count} levels</div>
+                <h2 class="screen-title">${c.name}</h2>
+              </div>
+              <span class="screen-chip"><b>${c.cleared}</b> / ${c.count} cleared</span>
+            </div>
+          </div>
+          <div class="screen-body">
+            <p class="screen-note">${c.tagline}</p>
+            <div class="level-grid"></div>
+          </div>
+        `;
+
+        const grid = el.querySelector('.level-grid');
+        for (let i = c.from; i < c.from + c.count; i++) {
           const rec = progress[i];
+          const info = LEVEL_INFO[i] || { title: `Level ${pad2(i + 1)}`, prompt: '' };
+          const isCurrent = !!ctx && ctx.origin === 'game' && i === ctx.returnIdx;
+
           const tile = document.createElement('button');
           tile.type = 'button';
-          tile.className = 'lvl-tile' + (rec ? ' done' : '') + (i === returnIdx ? ' current' : '');
-          tile.setAttribute('aria-label', `Level ${i + 1}${rec ? ', cleared' : ''}`);
-          tile.innerHTML = `<span>${pad2(i + 1)}</span>` + (rec
-            ? `<span class="tile-stars">${'★'.repeat(rec.stars)}<i>${'★'.repeat(3 - rec.stars)}</i></span>`
-            : '');
+          tile.className = 'level-card' + (rec ? ' done' : '') + (isCurrent ? ' current' : '');
+          tile.dataset.level = String(i);
+          tile.setAttribute('aria-label', `Level ${i + 1}, ${info.title}${rec ? ', cleared' : ''}`);
+
+          let corner = '';
+          if (rec) {
+            corner = `<span class="lc-stars" aria-hidden="true">${[0, 1, 2].map((k) => `<span class="${k < rec.stars ? '' : 'off'}">${ICON.star(`lc${i}_${k}`)}</span>`).join('')}</span>`;
+          } else if (isCurrent) {
+            corner = '<span class="lc-tag">Abhi yahan</span>';
+          }
+          const sub = rec
+            ? (rec.fails === 0 ? 'Cleared · flawless' : `Cleared · ${rec.fails} fail${rec.fails === 1 ? '' : 's'}`)
+            : info.prompt;
+
+          tile.innerHTML = `
+            <div class="lc-top">
+              <span class="lc-num">${pad2(i + 1)}</span>
+              ${corner}
+            </div>
+            <div class="lc-info">
+              <h4>${info.title}</h4>
+              <p>${sub}</p>
+            </div>
+          `;
+          tile.addEventListener('click', () => pickLevel(i));
           grid.appendChild(tile);
-          tiles.push(tile);
         }
 
-        let closing = false;
-        const close = () => {
-          if (closing) return;
-          closing = true;
-          beep(280, 0.09, 'triangle', 0.08);
-          closeOverlay(overlay, () => loadLevel(returnIdx, { keepFails: true }));
-        };
-        const jump = (i) => {
-          if (closing) return;
-          closing = true;
-          beep(660, 0.1, 'triangle');
-          closeOverlay(overlay, () => {
-            currentIdx = i;
-            loadLevel(i);
-          });
-        };
-
-        tiles.forEach((tile, i) => tile.addEventListener('click', () => jump(i)));
-        sheet.querySelector('#ls-close').addEventListener('click', close);
-        overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
-
-        overlay.appendChild(sheet);
-        document.body.appendChild(overlay);
-        activeOverlay = overlay;
-        overlay._close = close;
-
+        el.querySelector('[data-back]').addEventListener('click', backScreen);
+        pushScreen(el, opener ? () => { if (opener.isConnected) opener.focus({ preventScroll: true }); } : null);
         setTimeout(() => {
-          if (activeOverlay !== overlay) return;
-          const cur = grid.querySelector('.current') || tiles[0];
-          if (cur) {
-            cur.focus({ preventScroll: true });
-            cur.scrollIntoView({ block: 'nearest' });
-          }
-        }, 80);
+          if (!el.isConnected) return;
+          const target = grid.querySelector('.level-card.current') || grid.querySelector('.level-card') || el.querySelector('[data-back]');
+          if (target) target.focus({ preventScroll: true });
+        }, 90);
       }
 
       function showGameOver() {
@@ -2034,7 +3424,13 @@
           if (closing) return;
           closing = true;
           beep(440, 0.1, 'triangle', 0.08);
-          closeOverlay(overlay, restartRun);
+          closeOverlay(overlay, () => {
+            fails = 0;
+            levelFails = 0;
+            totalTime = 0;
+            failText.textContent = '0';
+            goMenu();
+          });
         };
         overlay.querySelector('#retry-lvl-btn').onclick = retry;
         overlay.querySelector('#home-btn').onclick = home;
@@ -2193,6 +3589,14 @@
           }
           return;
         }
+        if (screenCtx) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            backScreen();
+          }
+          return;
+        }
+        if (view !== 'game') return;
         if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
           resetCurrentLevel();
         } else if ((e.key === 'l' || e.key === 'L') && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -2211,6 +3615,8 @@
       function showVictory() {
         lvlText.textContent = '✓';
         updateProgress(window.Game.levels.length);
+        applyChapterChrome(window.Game.levels.length);
+        if (hudChapterName) { hudChapterName.textContent = 'All clear'; hudChapterName.dataset.short = 'Clear'; }
         setSubtitle('Saare levels clear!');
         fanfare();
         fountain(1.3, 10);
@@ -2262,6 +3668,7 @@
 
         setLevelNumber(pad2(idx + 1));
         updateProgress(idx);
+        applyChapterChrome(idx);
         setSubtitle((LEVEL_INFO[idx] || {}).prompt);
 
         locked = false;
@@ -2279,7 +3686,11 @@
       function boot() {
         window.Game._flush();
         buildProgress();
-        loadLevel(0);
+        if (hudOf) hudOf.textContent = 'of ' + window.Game.levels.length;
+        applyChapterChrome(currentIdx);
+        // No level is created until the player picks one — the splash and menu come first.
+        setView('splash');
+        runSplash();
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
