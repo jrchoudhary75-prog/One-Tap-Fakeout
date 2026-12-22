@@ -1,107 +1,143 @@
 Game.register((stage, game) => {
-  const CODE = '608'; // Display ulat (rotate 180deg) hota hai, isliye "809" dikhta hai.
+  /* Pads jin order me chamakte hain, unhe ULTA dohrao. */
+
+  const PADS = [
+    { color: '#34d399', tint: 'rgba(52,211,153,0.55)', border: 'rgba(52,211,153,0.85)', text: '1' },
+    { color: '#22d3ee', tint: 'rgba(34,211,238,0.55)', border: 'rgba(34,211,238,0.85)', text: '2' },
+    { color: '#818cf8', tint: 'rgba(129,140,248,0.55)', border: 'rgba(129,140,248,0.85)', text: '3' },
+    { color: '#fbbf24', tint: 'rgba(251,191,36,0.55)', border: 'rgba(251,191,36,0.85)', text: '4' }
+  ];
+  const SEQ = [0, 2, 3, 1];
+  const ANSWER = SEQ.slice().reverse(); // [1, 3, 2, 0]
 
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:relative;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:14px;';
+  wrap.style.cssText = 'position:relative;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:16px;';
   stage.appendChild(wrap);
 
-  const card = document.createElement('div');
-  card.style.cssText = 'width:100%;padding:14px 16px 12px;border-radius:18px;background:var(--glass-strong);border:1px solid var(--border-strong);box-shadow:0 22px 50px -22px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08);text-align:center;';
+  const status = document.createElement('div');
+  status.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--cyan);min-height:15px;text-align:center;';
+  status.textContent = 'Dekho...';
+  wrap.appendChild(status);
 
-  const lbl = document.createElement('div');
-  lbl.textContent = 'SECURITY CODE';
-  lbl.style.cssText = 'font-size:9px;font-weight:700;letter-spacing:0.3em;color:var(--dim);margin-bottom:6px;';
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;';
+  wrap.appendChild(grid);
 
-  const codeEl = document.createElement('div');
-  codeEl.textContent = CODE;
-  codeEl.style.cssText = 'display:inline-block;transform:rotate(180deg);font-family:var(--font-display);font-size:40px;font-weight:800;letter-spacing:0.2em;line-height:1.15;color:var(--text);text-shadow:0 0 26px rgba(129,140,248,0.55);';
-
-  card.append(lbl, codeEl);
-  wrap.appendChild(card);
-
-  const slots = document.createElement('div');
-  slots.style.cssText = 'display:flex;gap:10px;justify-content:center;';
-  const slotEls = [];
-  for (let i = 0; i < 3; i++) {
-    const s = document.createElement('div');
-    s.textContent = '·';
-    s.style.cssText = 'width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);background:var(--glass);border:1px solid var(--border);transition:border-color 0.15s, background 0.15s;';
-    slots.appendChild(s);
-    slotEls.push(s);
+  const dots = document.createElement('div');
+  dots.style.cssText = 'display:flex;gap:7px;';
+  const dotEls = [];
+  for (let i = 0; i < SEQ.length; i++) {
+    const d = document.createElement('div');
+    d.style.cssText = 'width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.12);transition:background 0.15s, box-shadow 0.15s;';
+    dots.appendChild(d);
+    dotEls.push(d);
   }
-  wrap.appendChild(slots);
+  wrap.appendChild(dots);
 
-  const pad = document.createElement('div');
-  pad.style.cssText = 'display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;';
-
-  let entry = '';
+  let timers = [];
+  let phase = 'show'; // 'show' | 'input' | 'wait' | 'done'
+  let step = 0;
   let won = false;
 
-  const renderSlots = () => {
-    slotEls.forEach((s, i) => {
-      const ch = entry[i];
-      s.textContent = ch || '·';
-      s.style.borderColor = ch ? 'rgba(52,211,153,0.55)' : 'var(--border)';
-      s.style.background = ch ? 'rgba(52,211,153,0.08)' : 'var(--glass)';
+  const later = (fn, ms) => {
+    const t = setTimeout(fn, ms);
+    timers.push(t);
+    return t;
+  };
+  const clearTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+
+  const padEls = [];
+  const setOn = (i, on) => {
+    const p = PADS[i];
+    const el = padEls[i];
+    if (on) {
+      el.style.background = p.tint;
+      el.style.borderColor = p.border;
+      el.style.boxShadow = `0 0 40px -4px ${p.border}, inset 0 1px 0 rgba(255,255,255,0.3)`;
+      el.style.transform = 'scale(1.04)';
+      el.style.color = '#0b1020';
+    } else {
+      el.style.background = 'var(--glass-strong)';
+      el.style.borderColor = 'var(--border-strong)';
+      el.style.boxShadow = '0 22px 45px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08)';
+      el.style.transform = 'none';
+      el.style.color = p.color;
+    }
+  };
+
+  const renderDots = () => {
+    dotEls.forEach((d, i) => {
+      const on = i < step;
+      d.style.background = on ? '#34d399' : 'rgba(255,255,255,0.12)';
+      d.style.boxShadow = on ? '0 0 10px rgba(52,211,153,0.8)' : 'none';
     });
   };
 
-  const press = (val) => {
-    if (won) return;
-    if (val === 'CLR') {
-      entry = '';
-      renderSlots();
-      return;
-    }
-    if (val === 'AUTO') {
-      game.fail('AUTO-FILL kaam nahi karta!');
-      return;
-    }
-    if (entry.length >= 3) return;
-    entry += val;
-    renderSlots();
-    if (entry.length === 3) {
-      if (entry === CODE) {
-        won = true;
-        slotEls.forEach((s) => {
-          s.style.borderColor = 'rgba(52,211,153,0.8)';
-          s.style.background = 'rgba(52,211,153,0.16)';
-        });
-        game.win();
-      } else {
-        entry = '';
-        renderSlots();
-        game.fail('Galat code! Dhyan se dekho.');
-      }
-    }
+  const showSequence = () => {
+    clearTimers();
+    phase = 'show';
+    step = 0;
+    renderDots();
+    status.textContent = 'Dekho...';
+    status.style.color = 'var(--cyan)';
+    SEQ.forEach((padIdx, i) => {
+      const at = 420 + i * 640;
+      later(() => setOn(padIdx, true), at);
+      later(() => setOn(padIdx, false), at + 380);
+    });
+    later(() => {
+      phase = 'input';
+      status.textContent = 'Ab ULTA dohrao';
+      status.style.color = 'var(--gold)';
+    }, 420 + SEQ.length * 640 + 60);
   };
 
-  const makeKey = (label, small) => {
-    const b = document.createElement('button');
-    b.className = 'btn btn-ghost';
-    b.textContent = label;
-    b.style.cssText = small
-      ? 'width:72px;height:52px;padding:0;border-radius:14px;font-size:10px;letter-spacing:0.1em;display:grid;place-items:center;'
-      : 'width:72px;height:52px;padding:0;border-radius:14px;font-size:17px;letter-spacing:0.04em;display:grid;place-items:center;';
-    return b;
-  };
-
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach((v) => {
-    const k = makeKey(v, false);
-    k.addEventListener('click', () => press(v));
-    pad.appendChild(k);
+  PADS.forEach((p, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.textContent = p.text;
+    el.setAttribute('aria-label', `Pad ${p.text}`);
+    el.style.cssText = 'aspect-ratio:1;border-radius:26px;display:grid;place-items:center;cursor:pointer;font-family:var(--font-display);font-size:38px;font-weight:800;background:var(--glass-strong);border:1px solid var(--border-strong);box-shadow:0 22px 45px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.08);transition:background 0.1s, border-color 0.1s, box-shadow 0.1s, transform 0.1s, color 0.1s;';
+    el.style.color = p.color;
+    el.addEventListener('click', () => tap(i));
+    grid.appendChild(el);
+    padEls.push(el);
   });
-  const clr = makeKey('CLR', true);
-  clr.addEventListener('click', () => press('CLR'));
-  pad.appendChild(clr);
-  const zero = makeKey('0', false);
-  zero.addEventListener('click', () => press('0'));
-  pad.appendChild(zero);
-  const auto = makeKey('AUTO', true);
-  auto.addEventListener('click', () => press('AUTO'));
-  pad.appendChild(auto);
 
-  wrap.appendChild(pad);
+  function tap(i) {
+    if (won || phase !== 'input') return;
+    if (i === ANSWER[step]) {
+      step++;
+      renderDots();
+      setOn(i, true);
+      later(() => setOn(i, false), 180);
+      if (step === ANSWER.length) {
+        won = true;
+        phase = 'done';
+        status.textContent = 'Ulta dimaag!';
+        status.style.color = 'var(--emerald)';
+        game.win();
+      }
+      return;
+    }
+    game.fail('Sequence ULTA dohrao — ulta!');
+    phase = 'wait';
+    status.textContent = 'Phir se dekho...';
+    status.style.color = 'var(--danger)';
+    clearTimers();
+    step = 0;
+    renderDots();
+    padEls.forEach((_, idx) => setOn(idx, false));
+    later(showSequence, 650);
+  }
 
-  return () => { won = true; };
+  later(showSequence, 450);
+
+  return () => {
+    won = true;
+    clearTimers();
+  };
 });

@@ -1316,6 +1316,130 @@
       to   { opacity: 0; transform: translateY(-60px) scale(1.2); }
     }
 
+    /* ---------- Level select ---------- */
+    .levelsheet {
+      position: relative;
+      margin: auto;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px 20px 18px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(28, 36, 54, 0.96), rgba(11, 15, 25, 0.97));
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 40px 100px -10px rgba(0, 0, 0, 0.78), 0 0 80px -24px rgba(129, 140, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: modalIn 0.6s var(--ease) both;
+    }
+    .overlay.closing .levelsheet { animation: modalOut 0.28s ease forwards; }
+    .levelsheet::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 18%; right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.9), transparent);
+    }
+    .levelsheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .levelsheet-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: left;
+    }
+    .levelsheet-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: left;
+    }
+    .levelsheet-close {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.12s;
+    }
+    .levelsheet-close:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+    .levelsheet-close:active { transform: scale(0.92); }
+    .lvl-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      max-height: min(56vh, 420px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 2px 4px 2px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+    .lvl-grid::-webkit-scrollbar { width: 6px; }
+    .lvl-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+    .lvl-tile {
+      position: relative;
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.12s;
+    }
+    .lvl-tile:hover { background: rgba(255, 255, 255, 0.09); color: var(--text); }
+    .lvl-tile:active { transform: scale(0.94); }
+    .lvl-tile:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .lvl-tile.done {
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.38);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .lvl-tile.current {
+      color: #fff;
+      border-color: rgba(34, 211, 238, 0.7);
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: 0 0 20px -6px rgba(34, 211, 238, 0.65);
+    }
+    .lvl-tile .tile-stars {
+      height: 9px;
+      font-size: 9px;
+      line-height: 9px;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+    .lvl-tile .tile-stars i { font-style: normal; opacity: 0.22; }
+    .levelsheet-foot {
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+      text-align: center;
+    }
+
     #fx {
       position: fixed;
       inset: 0;
@@ -1335,6 +1459,8 @@
       .lvl-label { display: none; }
       .pill { padding: 0 9px; }
       .hud { padding: 10px 12px 12px; }
+      .lvl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .levelsheet { padding: 18px 14px 14px; }
     }
     @media (hover: none) {
       .hint-key { display: none; }
@@ -1359,6 +1485,9 @@
       .victory .grade { width: 66px; height: 66px; font-size: 32px; margin-bottom: 10px; }
       .victory h1 { font-size: 24px; }
       .victory .stats { margin: 14px 0; }
+      .levelsheet { padding: 16px 14px 12px; }
+      .levelsheet-head { margin-bottom: 10px; }
+      .lvl-grid { max-height: 46vh; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
@@ -1385,6 +1514,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
             <span id="time-text">00:00</span>
           </div>
+          <button class="icon-btn" id="levels-btn" aria-label="Select level" title="Select level (L)"></button>
           <button class="icon-btn" id="reset-btn" aria-label="Reset level" title="Reset level (R)"></button>
           <button class="icon-btn" id="mute-btn" aria-label="Toggle sound" title="Toggle sound"></button>
         </div>
@@ -1490,6 +1620,7 @@
       const flash = document.getElementById('flash');
       const muteBtn = document.getElementById('mute-btn');
       const resetBtn = document.getElementById('reset-btn');
+      const levelsBtn = document.getElementById('levels-btn');
       const progressEl = document.getElementById('progress');
       const subtitleEl = document.getElementById('subtitle');
 
@@ -1526,17 +1657,18 @@
         { prompt: 'Bar khatam hone se pehle roko.', title: 'Danger zone',          reveal: 'DEFUSE ko 15% se 45% ke beech dabana tha; 0% pahunchte hi timeout fail hota hai.' },
         { prompt: 'Card kholo.',                      title: 'Corner bypass',        reveal: 'Card ke center mein tap karne se fail hota tha; top-right ke ↗ corner trigger se jeet thi.' },
         { prompt: 'Aakhri exit lo.',                 title: 'Silent dot',           reveal: 'FINAL EXIT loud trap tha. Neeche ka chhota dhundhla dot hi asli exit tha.' },
-        { prompt: 'Sahi option chuno.',              title: 'Below the fold',       reveal: 'Pehle paanch options fake the. List ko scroll karo — neeche chhupa hua ENTER hi asli button tha.' },
-        { prompt: 'Dono pads ko ek saath ON karo.',  title: 'Bridge the gap',       reveal: 'Do ungliyon se nahi chalta tha. Ek pad dabao, bina chhode doosre pad tak slide karo, aur dono ko 0.8 second tak on rakho.' },
-        { prompt: '5 star do.',                      title: 'One swipe wonder',     reveal: 'Ek-ek star tap karne se rating poori nahi hoti thi. Pehle star se paanchve star tak ungli dabaye rakho aur ek hi swipe me saare bhar do.' },
-        { prompt: 'Code daal ke kholo.',             title: 'Turn it around',       reveal: 'AUTO-FILL fake tha. Code screen pe ulat (180°) likha tha — jo "809" dikhta hai, asli code 608 hai.' },
-        { prompt: 'Verify karke aage badho.',        title: 'Two-factor',           reveal: 'Pehle slider ko end tak khinchna tha (chhodne pe wapas 0 ho jata hai), phir HOLD button ko 0.65 second dabaye rakhna tha.' }
+        { prompt: 'Sawaal ka jawab do.',             title: 'Spell it out',         reveal: '12 likhne ki jagah shabd mein "TWELVE" likhna tha — keypad par digits the hi nahi.' },
+        { prompt: 'Sahi rang chuno.',                title: 'Stroop',               reveal: 'Button par likhe naam ke bajay jo RANG dikh raha tha wahi sahi tha — teen rounds, har baar ink color.' },
+        { prompt: 'Shabd banao.',                    title: 'Anagram',              reveal: 'Ulte-pulte tiles ko sahi order me dabao: L-O-T-U-S — ek phool ka naam, paanch letters.' },
+        { prompt: 'Sequence dohrao.',                title: 'Reverse memory',       reveal: 'Pads jin order me chamke (1-3-4-2), unhe ULTA dohrana tha (2-4-3-1).' },
+        { prompt: 'Fake tile pakdo.',                title: 'Odd one out',          reveal: 'Har round me ek tile alag tha — 8 ke beech B, O ke beech Q, E ke beech F.' }
       ];
 
       const ICON = {
         soundOn:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>',
         soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
         reset:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+        grid:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>',
         arrow:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
         bulb:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>',
         star(i) {
@@ -1545,6 +1677,25 @@
       };
 
       const BEST_KEY = 'onetap-fakeout-best';
+      const PROGRESS_KEY = 'onetap-fakeout-progress';
+
+      // Per-level best result for the level-select window: { [idx]: { fails, stars } }
+      let progress = (() => {
+        try {
+          const p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+          return p && typeof p === 'object' ? p : {};
+        } catch (_) { return {}; }
+      })();
+      function saveProgress() {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (_) {}
+      }
+      function recordClear(idx, lf, stars) {
+        const prev = progress[idx];
+        if (!prev || lf < prev.fails) {
+          progress[idx] = { fails: lf, stars };
+          saveProgress();
+        }
+      }
 
       let fails = 0;
       let levelFails = 0;
@@ -1681,6 +1832,10 @@
       renderMute();
 
       if (resetBtn) resetBtn.innerHTML = ICON.reset;
+      if (levelsBtn) {
+        levelsBtn.innerHTML = ICON.grid;
+        levelsBtn.onclick = openLevelSelect;
+      }
 
       /* Time played on a level that is being abandoned (reset / game over) is still counted,
          so the total-time stat no longer drops failed attempts. */
@@ -1751,6 +1906,94 @@
         totalTime = 0;
         failText.textContent = '0';
         loadLevel(0);
+      }
+
+      /* ---------- Level select window ---------- */
+      function openLevelSelect() {
+        if (activeOverlay || locked) return;
+
+        // Pause the running level: elapsed time is counted and the level's timers stop
+        // while the window is open. Closing without picking restarts the same level.
+        commitLevelTime();
+        if (typeof activeCleanup === 'function') {
+          activeCleanup();
+          activeCleanup = null;
+        }
+        const returnIdx = currentIdx;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'overlay levels';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Select level');
+
+        const sheet = document.createElement('div');
+        sheet.className = 'levelsheet';
+        sheet.innerHTML = `
+          <div class="levelsheet-head">
+            <div>
+              <div class="levelsheet-title">Select level</div>
+              <div class="levelsheet-sub" id="ls-sub"></div>
+            </div>
+            <button type="button" class="levelsheet-close" id="ls-close" aria-label="Close level select">×</button>
+          </div>
+          <div class="lvl-grid" id="ls-grid"></div>
+          <div class="levelsheet-foot">Pick any level to jump in · Esc to close</div>
+        `;
+
+        const total = window.Game.levels.length;
+        const cleared = Object.keys(progress).length;
+        sheet.querySelector('#ls-sub').textContent = `${cleared} / ${total} cleared`;
+
+        const grid = sheet.querySelector('#ls-grid');
+        const tiles = [];
+        for (let i = 0; i < total; i++) {
+          const rec = progress[i];
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'lvl-tile' + (rec ? ' done' : '') + (i === returnIdx ? ' current' : '');
+          tile.setAttribute('aria-label', `Level ${i + 1}${rec ? ', cleared' : ''}`);
+          tile.innerHTML = `<span>${pad2(i + 1)}</span>` + (rec
+            ? `<span class="tile-stars">${'★'.repeat(rec.stars)}<i>${'★'.repeat(3 - rec.stars)}</i></span>`
+            : '');
+          grid.appendChild(tile);
+          tiles.push(tile);
+        }
+
+        let closing = false;
+        const close = () => {
+          if (closing) return;
+          closing = true;
+          beep(280, 0.09, 'triangle', 0.08);
+          closeOverlay(overlay, () => loadLevel(returnIdx, { keepFails: true }));
+        };
+        const jump = (i) => {
+          if (closing) return;
+          closing = true;
+          beep(660, 0.1, 'triangle');
+          closeOverlay(overlay, () => {
+            currentIdx = i;
+            loadLevel(i);
+          });
+        };
+
+        tiles.forEach((tile, i) => tile.addEventListener('click', () => jump(i)));
+        sheet.querySelector('#ls-close').addEventListener('click', close);
+        overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
+
+        overlay.appendChild(sheet);
+        document.body.appendChild(overlay);
+        activeOverlay = overlay;
+        overlay._close = close;
+
+        setTimeout(() => {
+          if (activeOverlay !== overlay) return;
+          const cur = grid.querySelector('.current') || tiles[0];
+          if (cur) {
+            cur.focus({ preventScroll: true });
+            cur.scrollIntoView({ block: 'nearest' });
+          }
+        }, 80);
       }
 
       function showGameOver() {
@@ -1864,6 +2107,7 @@
       function showLevelComplete(isLast, levelTime) {
         const info = LEVEL_INFO[currentIdx] || { title: 'Nice one', reveal: 'Level clear!' };
         const stars = starsFor(levelFails);
+        recordClear(currentIdx, levelFails, stars);
 
         const overlay = document.createElement('div');
         overlay.className = 'overlay';
@@ -1937,7 +2181,10 @@
 
       document.addEventListener('keydown', (e) => {
         if (activeOverlay) {
-          if (e.key === 'Enter' && activeOverlay._proceed) {
+          if (e.key === 'Escape' && activeOverlay._close) {
+            e.preventDefault();
+            activeOverlay._close();
+          } else if (e.key === 'Enter' && activeOverlay._proceed) {
             e.preventDefault();
             activeOverlay._proceed();
           } else if ((e.key === 'r' || e.key === 'R') && activeOverlay._retry) {
@@ -1948,6 +2195,8 @@
         }
         if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
           resetCurrentLevel();
+        } else if ((e.key === 'l' || e.key === 'L') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          openLevelSelect();
         }
       });
 
