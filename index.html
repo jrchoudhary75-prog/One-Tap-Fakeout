@@ -666,10 +666,13 @@
       position: relative;
       width: 100%;
       max-width: 400px;
+      max-height: 100%;
       padding: 36px 26px 26px;
       text-align: center;
       border-radius: 28px;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: linear-gradient(165deg, rgba(28, 36, 54, 0.9), rgba(11, 15, 25, 0.94));
       border: 1px solid var(--border-strong);
       backdrop-filter: blur(20px);
@@ -1351,6 +1354,11 @@
       .reveal { margin: 14px 0 12px; padding: 11px 13px; }
       .stats { margin-bottom: 14px; }
       .objective { padding-top: 14px; }
+      #stage { padding: 12px; }
+      .victory { padding: 22px 20px 18px; }
+      .victory .grade { width: 66px; height: 66px; font-size: 32px; margin-bottom: 10px; }
+      .victory h1 { font-size: 24px; }
+      .victory .stats { margin: 14px 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
@@ -1458,13 +1466,16 @@
   <script src="level23.js"></script>
   <script src="level24.js"></script>
   <script src="level25.js"></script>
-  <script src="level25.js"></script>
   <script src="level26.js"></script>
   <script src="level27.js"></script>
   <script src="level28.js"></script>
   <script src="level29.js"></script>
   <script src="level30.js"></script>
-
+  <script src="level31.js"></script>
+  <script src="level32.js"></script>
+  <script src="level33.js"></script>
+  <script src="level34.js"></script>
+  <script src="level35.js"></script>
 
   <!-- 3. Runtime & Boot -->
   <script>
@@ -1510,12 +1521,16 @@
         { prompt: 'Counter poora karo.',               title: 'Overflow',             reveal: 'MAX 3 reset karta tha; 0 ko 3 baar tap karke green banane ke baad ek aur tap chahiye tha.' },
         { prompt: 'Button kholo.',                     title: 'Tear the cover',       reveal: 'LOCKED ke neeche UNLOCKED chhupa tha; cover ko kheench kar side mein hatana tha.' },
         { prompt: 'Level complete karo.',              title: 'HUD swap',             reveal: 'FINISH decoy tha; fake HUD ka 99 drag karke 00 slot mein drop karna tha.' },
-        { prompt: 'Level 26 clear karo.',              title: 'Level 26',             reveal: 'Level 26 ka trick yahan update karo.' },
-        { prompt: 'Level 27 clear karo.',              title: 'Level 27',             reveal: 'Level 27 ka trick yahan update karo.' },
-        { prompt: 'Level 28 clear karo.',              title: 'Level 28',             reveal: 'Level 28 ka trick yahan update karo.' },
-        { prompt: 'Level 29 clear karo.',              title: 'Level 29',             reveal: 'Level 29 ka trick yahan update karo.' },
-        { prompt: 'Aakhri level clear karo.',          title: 'Level 30',             reveal: 'Level 30 ka trick yahan update karo.' }
-
+        { prompt: 'Chhupa hua exit dhundo.',        title: 'Ghost exit',           reveal: 'TAP HERE trap tha. Center ke aas-paas pointer ghumane par EXIT dikha, wahi dabana tha.' },
+        { prompt: 'Jawab do.',                      title: 'Reverse nod',          reveal: 'YES trap tha. Badge par NO likha tha, isliye NO button hi sahi jawab tha.' },
+        { prompt: 'Bar khatam hone se pehle roko.', title: 'Danger zone',          reveal: 'DEFUSE ko 15% se 45% ke beech dabana tha; 0% pahunchte hi timeout fail hota hai.' },
+        { prompt: 'Card kholo.',                      title: 'Corner bypass',        reveal: 'Card ke center mein tap karne se fail hota tha; top-right ke ↗ corner trigger se jeet thi.' },
+        { prompt: 'Aakhri exit lo.',                 title: 'Silent dot',           reveal: 'FINAL EXIT loud trap tha. Neeche ka chhota dhundhla dot hi asli exit tha.' },
+        { prompt: 'Sahi option chuno.',              title: 'Below the fold',       reveal: 'Pehle paanch options fake the. List ko scroll karo — neeche chhupa hua ENTER hi asli button tha.' },
+        { prompt: 'Dono pads ko ek saath ON karo.',  title: 'Bridge the gap',       reveal: 'Do ungliyon se nahi chalta tha. Ek pad dabao, bina chhode doosre pad tak slide karo, aur dono ko 0.8 second tak on rakho.' },
+        { prompt: '5 star do.',                      title: 'One swipe wonder',     reveal: 'Ek-ek star tap karne se rating poori nahi hoti thi. Pehle star se paanchve star tak ungli dabaye rakho aur ek hi swipe me saare bhar do.' },
+        { prompt: 'Code daal ke kholo.',             title: 'Turn it around',       reveal: 'AUTO-FILL fake tha. Code screen pe ulat (180°) likha tha — jo "809" dikhta hai, asli code 608 hai.' },
+        { prompt: 'Verify karke aage badho.',        title: 'Two-factor',           reveal: 'Pehle slider ko end tak khinchna tha (chhodne pe wapas 0 ho jata hai), phir HOLD button ko 0.65 second dabaye rakhna tha.' }
       ];
 
       const ICON = {
@@ -1524,7 +1539,9 @@
         reset:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
         arrow:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
         bulb:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>',
-        star:     '<svg viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path fill="url(#sg)" stroke="#fbbf24" stroke-width="1" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'
+        star(i) {
+          return `<svg viewBox="0 0 24 24"><defs><linearGradient id="sg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path fill="url(#sg${i})" stroke="#fbbf24" stroke-width="1" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
+        }
       };
 
       const BEST_KEY = 'onetap-fakeout-best';
@@ -1665,10 +1682,21 @@
 
       if (resetBtn) resetBtn.innerHTML = ICON.reset;
 
+      /* Time played on a level that is being abandoned (reset / game over) is still counted,
+         so the total-time stat no longer drops failed attempts. */
+      function commitLevelTime() {
+        if (running) {
+          totalTime += performance.now() - levelStart;
+          running = false;
+          levelStart = performance.now();
+        }
+      }
+
       function resetCurrentLevel() {
         if (locked || activeOverlay) return;
         beep(280, 0.09, 'triangle', 0.08);
-        loadLevel(currentIdx);
+        commitLevelTime();
+        loadLevel(currentIdx, { keepFails: true });
       }
 
       if (resetBtn) resetBtn.onclick = resetCurrentLevel;
@@ -1716,6 +1744,15 @@
         }, 290);
       }
 
+      function restartRun() {
+        fails = 0;
+        levelFails = 0;
+        currentIdx = 0;
+        totalTime = 0;
+        failText.textContent = '0';
+        loadLevel(0);
+      }
+
       function showGameOver() {
         const overlay = document.createElement('div');
         overlay.className = 'overlay gameover';
@@ -1736,16 +1773,31 @@
               <button class="btn btn-ghost" id="home-btn" style="padding:15px 16px;">Home</button>
               <button class="btn btn-red btn-cta" id="retry-lvl-btn">Retry</button>
             </div>
+            <div class="hint-key">Press <kbd>Enter</kbd> to retry · <kbd>R</kbd> to retry</div>
           </div>
         `;
         document.body.appendChild(overlay);
         activeOverlay = overlay;
         beep(110, 0.35, 'sawtooth', 0.14);
 
-        const retry = () => closeOverlay(overlay, () => loadLevel(currentIdx));
+        let closing = false;
+        const retry = () => {
+          if (closing) return;
+          closing = true;
+          beep(280, 0.09, 'triangle', 0.08);
+          closeOverlay(overlay, () => loadLevel(currentIdx));
+        };
+        const home = () => {
+          if (closing) return;
+          closing = true;
+          beep(440, 0.1, 'triangle', 0.08);
+          closeOverlay(overlay, restartRun);
+        };
         overlay.querySelector('#retry-lvl-btn').onclick = retry;
-        // Home intentionally unwired for upcoming home system.
+        overlay.querySelector('#home-btn').onclick = home;
         overlay._retry = retry;
+        overlay._proceed = retry;
+        setTimeout(() => overlay.querySelector('#retry-lvl-btn').focus({ preventScroll: true }), 400);
       }
 
       /* ---------- Fail / Win ---------- */
@@ -1776,7 +1828,7 @@
 
         if (levelFails >= MAX_LEVEL_FAILS) {
           locked = true;
-          running = false;
+          commitLevelTime();
           if (typeof activeCleanup === 'function') {
             activeCleanup();
             activeCleanup = null;
@@ -1826,7 +1878,7 @@
             <h2>${info.title}</h2>
             <div class="rating">
               <div class="stars">
-                ${[0, 1, 2].map((i) => `<div class="star ${i < stars ? '' : 'off'}" style="--i:${i}">${ICON.star}</div>`).join('')}
+                ${[0, 1, 2].map((i) => `<div class="star ${i < stars ? '' : 'off'}" style="--i:${i}">${ICON.star(i)}</div>`).join('')}
               </div>
               <div class="rating-label">${ratingLabel[stars]}</div>
             </div>
@@ -1936,25 +1988,21 @@
         stage.appendChild(card);
         card.querySelectorAll('[data-count]').forEach((el) => countUp(el, Number(el.dataset.count), 700, 800));
         card.querySelectorAll('[data-time]').forEach((el) => countUp(el, Number(el.dataset.time), 900, 800, fmtShort));
-        card.querySelector('#restart').onclick = () => {
-          fails = 0;
-          levelFails = 0;
-          currentIdx = 0;
-          totalTime = 0;
-          failText.textContent = '0';
-          loadLevel(0);
-        };
+        card.querySelector('#restart').onclick = restartRun;
       }
 
-      function loadLevel(idx) {
+      function loadLevel(idx, opts) {
         if (typeof activeCleanup === 'function') {
           activeCleanup();
           activeCleanup = null;
         }
         stage.innerHTML = '';
         stage.classList.remove('frozen', 'enter');
-        levelFails = 0;
-        failText.textContent = '0';
+
+        // Manual reset keeps the fail count for this level (no more dodging Game Over).
+        // New levels, retries after Game Over and retries after a clear start at 0.
+        if (!(opts && opts.keepFails)) levelFails = 0;
+        failText.textContent = String(levelFails);
 
         if (idx >= window.Game.levels.length) {
           locked = true;
@@ -1979,11 +2027,14 @@
         stage._enterTimer = setTimeout(() => stage.classList.remove('enter'), 900);
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
+      function boot() {
         window.Game._flush();
         buildProgress();
         loadLevel(0);
-      });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
     })();
   </script>
 </body>
